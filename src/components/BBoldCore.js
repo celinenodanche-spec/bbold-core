@@ -208,7 +208,7 @@ const FORMS = {
 
 Pour chaque brief, tu identifies OBLIGATOIREMENT 3 concurrents directs réels dans le même département que le client, proposant le même type de produits ou services. Si tu ne connais pas d'acteurs locaux certains, tu identifies les types d'acteurs les plus probables avec leurs caractéristiques générales tout en le précisant. Tu analyses ensuite leurs positionnements pour en déduire le territoire disponible pour le client.`,
     fields: [
-      { key:'client',   label:'Nom du client',      type:'text',     placeholder:'Ex: Caraïb Ediprint' },
+      { key:'client',   label:'Nom du client',      type:'text',     placeholder:`${T.examples.client}` },
       { key:'secteur',  label:"Secteur & territoire", type:'text',    placeholder:`Ex: Imprimerie digitale, ${T.examples.lieu}` },
       { key:'objectif', label:'Objectif principal', type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté'] },
       { key:'icp',      label:'Cible / ICP',        type:'textarea', placeholder:'Ex: TPE locales 30-50 ans, budget com < 2k/mois' },
@@ -241,7 +241,7 @@ Mission :
       { key:'thematique', label:'Thématique',          type:'text',     placeholder:'Ex: Lancement nouvelle gamme, conseils impression' },
       { key:'ton',        label:'Ton souhaité',        type:'select',   options:['Inspirationnel','Éducatif','Humoristique','Persuasif','Authentique'] },
       { key:'cta',        label:"Appel à l'action",   type:'text',     placeholder:'Ex: Visiter le site, Envoyer un DM' },
-      { key:'brand',      label:'Spécificités marque', type:'textarea', placeholder:'Ex: Ton cash, pas de clichés, références antillaises' },
+      { key:'brand',      label:'Spécificités marque', type:'textarea', placeholder:`${T.examples.brandSpecifs}` },
     ],
     userPrompt: (d) => `PLATEFORME : ${d.plateforme||'—'}\nTHÉMATIQUE : ${d.thematique||'—'}\nTON : ${d.ton||'—'}\nCTA : ${d.cta||'—'}\nSPÉCIFICITÉS : ${d.brand||'—'}\n\nMission : 3 versions du post (angle différent), hook 15 mots max pour chacune, CTA intégré, 5-10 hashtags optimisés.`,
   },
@@ -343,7 +343,7 @@ const SUPPORT_FORMS = {
   cv: {
     title: 'Marie Kondo — Content Vault', subtitle: 'Archive un livrable avec frontmatter YAML + changelog. Chaque asset à sa place.',
     fields: [
-      { key:'client',   label:'Client',   type:'text',     placeholder:'Ex: Caraïb Ediprint' },
+      { key:'client',   label:'Client',   type:'text',     placeholder:`${T.examples.client}` },
       { key:'version',  label:'Version',  type:'text',     placeholder:'Ex: v1.0' },
       { key:'livrable', label:'Livrable', type:'textarea', placeholder:'Colle ici le contenu à archiver et versionner...' },
     ],
@@ -360,7 +360,7 @@ const SUPPORT_FORMS = {
     title: 'Madonna — Repurpose', subtitle: 'Réinvention perpétuelle du même matériau. 1 post validé → 5 formats natifs.',
     fields: [
       { key:'contenu', label:'Post original (validé)',    type:'textarea', placeholder:'Colle ici le post ou le contenu à décliner...' },
-      { key:'client',  label:'Client',                    type:'text',     placeholder:'Ex: Caraïb Ediprint' },
+      { key:'client',  label:'Client',                    type:'text',     placeholder:`${T.examples.client}` },
       { key:'ton',     label:'Ton de marque',             type:'select',   options:['Cash & direct','Inspirationnel','Éducatif','Humoristique','Premium & luxe'] },
       { key:'cta',     label:"Appel à l'action",          type:'text',     placeholder:'Ex: Envoyer un DM, Réserver un audit, Visiter le site' },
     ],
@@ -415,7 +415,7 @@ const SUPPORT_FORMS = {
   influence: {
     title: 'Kris Jenner — Influence Marketing', subtitle: 'Elle a créé l\'empire Kardashian avant que le mot influenceur existe. Stratégie + brief + approche.',
     fields: [
-      { key:'client',    label:'Client / Marque',                      type:'text',     placeholder:'Ex: Caraïb Ediprint' },
+      { key:'client',    label:'Client / Marque',                      type:'text',     placeholder:`${T.examples.client}` },
       { key:'secteur',   label:'Secteur',                              type:'text',     placeholder:`Ex: Imprimerie, ${T.examples.lieu}` },
       { key:'territoire',label:'Territoire',                           type:'select',   options:T.market.territoiresInfluence },
       { key:'objectif',  label:'Objectif de la campagne influence',    type:'select',   options:['Notoriété de marque','Génération de leads','Lancement produit','Drive-to-store','Engagement communauté'] },
@@ -442,7 +442,7 @@ const SUPPORT_FORMS = {
       { key:'sujet',          label:'Sujet de l\'article',              type:'text',     placeholder:`${T.examples.seoSujet}` },
       { key:'mot_cle',        label:'Mot-clé principal',                type:'text',     placeholder:`${T.examples.seoMotCle}` },
       { key:'mots_cles_sec',  label:'Mots-clés secondaires (3 à 5)',    type:'text',     placeholder:`${T.examples.seoSecondaires}` },
-      { key:'audience',       label:'Audience cible',                   type:'text',     placeholder:'Ex: TPE et commerçants martiniquais qui cherchent un imprimeur fiable' },
+      { key:'audience',       label:'Audience cible',                   type:'text',     placeholder:`${T.examples.audience}` },
       { key:'type_contenu',   label:'Type de contenu',                  type:'select',   options:['Article de blog informatif','Guide pratique (how-to)','Comparatif / Top X','Landing page service','FAQ optimisée'] },
       { key:'longueur',       label:'Longueur cible',                   type:'select',   options:['800 mots (article court)','1 200 mots (article standard)','2 000 mots (article approfondi)','2 500+ mots (pilier SEO)'] },
     ],
@@ -450,7 +450,7 @@ const SUPPORT_FORMS = {
 }
 
 const CAMPAIGN_FIELDS = [
-  { key:'client',      label:'Nom du client',        type:'text',     placeholder:'Ex: Caraïb Ediprint' },
+  { key:'client',      label:'Nom du client',        type:'text',     placeholder:`${T.examples.client}` },
   { key:'secteur',     label:'Secteur & territoire', type:'text',     placeholder:`Ex: Imprimerie digitale, ${T.examples.lieu}` },
   { key:'objectif',    label:'Objectif principal',   type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté','Lancement produit/service'] },
   { key:'cible',       label:'Cible / ICP',          type:'textarea', placeholder:'Ex: TPE locales 30-50 ans, budget com < 2k/mois' },
@@ -1298,8 +1298,8 @@ function HistoryModal({ campaign, onClose }) {
 
 function OrchestratorModal({ onClose, onLaunch }) {
   const ORCH_FIELDS = [
-    { key:'client',   label:'Nom du client / marque', type:'text',     placeholder:'Ex: Caraïb Ediprint' },
-    { key:'projet',   label:'Décris le projet',        type:'textarea', placeholder:'Ex: Refonte complète de la présence digitale pour une imprimerie martiniquaise. Objectif : générer des leads B2B via LinkedIn et Instagram...' },
+    { key:'client',   label:'Nom du client / marque', type:'text',     placeholder:`${T.examples.client}` },
+    { key:'projet',   label:'Décris le projet',        type:'textarea', placeholder:`${T.examples.projet}` },
     { key:'objectif', label:'Objectif principal',      type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté','Lancement produit/service'] },
     { key:'budget',   label:'Budget mensuel',          type:'text',     placeholder:'Ex: 1 500€/mois' },
     { key:'urgence',  label:'Urgence',                 type:'select',   options:["Lancement immédiat","Sous 2 semaines","Sous 1 mois","Pas d'urgence"] },

@@ -1076,7 +1076,7 @@ function BrandForm({ brand, onClose, onSaved, onDeleted, canDelete }: { brand: B
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div><Label>Nom</Label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Exotic Event" className="cinput2 mt-1" /></div>
-            <div><Label>Handle / @</Label><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@exoticevent" className="cinput2 mt-1" /></div>
+            <div><Label>Handle / @</Label><input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder={T.examples.handle} className="cinput2 mt-1" /></div>
           </div>
           <div>
             <Label>Couleurs</Label>

@@ -73,6 +73,13 @@ const modele = {
     territoiresInfluence: ['France', 'Europe', 'Global'],
   },
 
+  // ─── Ton maison (injecté dans les consignes) ───────────────────────────────
+  voice: {
+    maison: 'À REMPLIR : 3-4 adjectifs',    // « Ton NOM : … »
+    zara: 'concrète et chaleureuse',        // « Sois … , tu tutoies. »
+    emailPour: '',                          // « emails personnalisés… . » ex. ' pour des agences marketing'
+  },
+
   // ─── Exemples affichés dans les champs vides ───────────────────────────────
   examples: {
     lieu: 'Paris',
@@ -83,6 +90,11 @@ const modele = {
     seoMotCle: 'Ex: architecte intérieur Paris',
     seoSecondaires: 'Ex: rénovation appartement, décoration sur mesure, devis architecte',
     studioMarque: 'Ex. Ton chaleureux et premium. Cible : jeunes parents urbains. Éviter le jargon.',
+    client: 'Ex: Maison Lumen',
+    projet: 'Ex: Lancement d\'une nouvelle collection. Objectif : 200 précommandes via Instagram...',
+    audience: 'Ex: Jeunes parents urbains qui cherchent une déco durable',
+    brandSpecifs: 'Ex: Ton chaleureux, pas de jargon',
+    handle: '@nom',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────

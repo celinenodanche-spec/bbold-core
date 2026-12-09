@@ -103,6 +103,7 @@ const FONT_AXES: Record<string, { ital: boolean; weights: number[] }> = {
   "Cormorant Garamond": { ital: true, weights: [400, 600, 700] }, Montserrat: { ital: true, weights: [400, 600, 800, 900] },
   "Bebas Neue": { ital: false, weights: [400] }, Fraunces: { ital: true, weights: [400, 700, 900] },
   Manrope: { ital: false, weights: [400, 600, 800] }, Lora: { ital: true, weights: [400, 700] },
+  Lato: { ital: true, weights: [400, 700, 900] },
   "Archivo Black": { ital: false, weights: [400] }, Poppins: { ital: true, weights: [400, 600, 800, 900] },
 };
 function fontLink(name: string): string {
@@ -233,10 +234,18 @@ export async function renderVisuals(inp: RenderInput): Promise<string[]> {
     const style = css(th, ratio);
     for (const f of frames) {
       const html = `<!doctype html><html><head><meta charset="utf-8">${fontLinks(th)}<style>${style}</style></head><body>${frameHTML(f, th, ratio)}</body></html>`;
-      await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 30000 });
-      // polices Google : on attend qu'elles soient prêtes (cap 6 s, ensuite on rend avec le fallback)
+      // "load" attend la feuille Google Fonts : avec "domcontentloaded", les @font-face
+      // n'existaient pas encore, fonts.ready répondait tout de suite et la 1re slide
+      // partait avec la police de secours.
+      await page.setContent(html, { waitUntil: "load", timeout: 30000 }).catch(() => {});
+      // On force le chargement des deux familles (titres en gras, texte courant), cap 6 s.
       await Promise.race([
-        page.evaluate(() => (document as Document & { fonts: FontFaceSet }).fonts.ready.then(() => true)),
+        page.evaluate(async (fams: string[]) => {
+          const d = document as Document & { fonts: FontFaceSet };
+          await Promise.all(fams.flatMap((f) => [d.fonts.load(`700 48px "${f}"`), d.fonts.load(`400 24px "${f}"`)]));
+          await d.fonts.ready;
+          return true;
+        }, [...new Set([th.displayFont, th.bodyFont])]),
         new Promise((r) => setTimeout(r, 6000)),
       ]).catch(() => {});
       await new Promise((r) => setTimeout(r, 250));

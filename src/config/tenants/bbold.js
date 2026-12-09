@@ -62,6 +62,13 @@ const bbold = {
     territoiresInfluence: ['Martinique', 'Guadeloupe', 'Guyane', 'La Réunion', 'Tous DOM-TOM', 'France + DOM-TOM'],
   },
 
+  // ─── Ton maison (injecté dans les consignes) ───────────────────────────────
+  voice: {
+    maison: 'cash, chaleureux, professionnel, jamais de clichés', // J.K. Rowling : « Ton B.BOLD : … »
+    zara: 'concrète, chaleureuse et cash',                        // Zara (discussion) : « Sois … , tu tutoies. »
+    emailPour: ' pour des agences marketing',                     // J.K. Rowling : « emails … personnalisés… . »
+  },
+
   // ─── Exemples affichés dans les champs vides ───────────────────────────────
   examples: {
     lieu: 'Martinique',
@@ -72,6 +79,11 @@ const bbold = {
     seoMotCle: 'Ex: imprimerie Martinique',
     seoSecondaires: 'Ex: impression numérique, flyer Martinique, devis imprimeur',
     studioMarque: 'Ex. Ton chaleureux et premium. Cible : mariées aux Antilles. Éviter le jargon.',
+    client: 'Ex: Caraïb Ediprint',
+    projet: 'Ex: Refonte complète de la présence digitale pour une imprimerie martiniquaise. Objectif : générer des leads B2B via LinkedIn et Instagram...',
+    audience: 'Ex: TPE et commerçants martiniquais qui cherchent un imprimeur fiable',
+    brandSpecifs: 'Ex: Ton cash, pas de clichés, références antillaises',
+    handle: '@exoticevent',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────

@@ -32,7 +32,7 @@ const AGENTS = {
   gmail: {
     model: 'claude-sonnet-4-5',
     max_tokens: 6000,
-    system: `Tu es J.K. Rowling, l'agent Email de ${T.agency}. Tu rédiges des emails professionnels, percutants et personnalisés pour des agences marketing. Objet accrocheur (2 versions), corps en 3 paragraphes max, CTA clair. Ton ${T.name} : cash, chaleureux, professionnel, jamais de clichés.`,
+    system: `Tu es J.K. Rowling, l'agent Email de ${T.agency}. Tu rédiges des emails professionnels, percutants et personnalisés${T.voice.emailPour}. Objet accrocheur (2 versions), corps en 3 paragraphes max, CTA clair. Ton ${T.name} : ${T.voice.maison}.`,
     buildPrompt: (d) =>
       `DESTINATAIRE / CONTEXTE : ${d.destinataire || '—'}
 SUJET : ${d.sujet || '—'}

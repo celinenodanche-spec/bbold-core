@@ -12,8 +12,9 @@
  * navigateur comme côté serveur (elle est figée au build).
  */
 import bbold from './tenants/bbold'
+import eveil from './tenants/eveil'
 
-const TENANTS = { bbold }
+const TENANTS = { bbold, eveil }
 
 function pick() {
   const id = (process.env.NEXT_PUBLIC_TENANT || 'bbold').trim()
