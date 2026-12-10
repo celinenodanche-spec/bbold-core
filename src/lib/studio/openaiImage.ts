@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 
 /**
  * Connecteur OpenAI Images — GPT Image 2.5 (natif REST).
@@ -99,7 +100,7 @@ export async function generateImageOpenAI(
   if (!b64) throw new Error("Aucune image renvoyée par OpenAI.");
   const buf = Buffer.from(b64, "base64");
 
-  const filename = `${new Date().toISOString().slice(0, 10)}-${opts?.slug || slugifyName(prompt.slice(0, 60))}-${Date.now()}.png`;
+  const filename = `${new Date().toISOString().slice(0, 10)}-${opts?.slug || slugifyName(prompt.slice(0, 60))}-${Date.now()}-${randomUUID().slice(0, 8)}.png`;
   const absPath = path.join(PUBLIC_IMAGES_DIR, filename);
   await fs.mkdir(PUBLIC_IMAGES_DIR, { recursive: true });
   await fs.writeFile(absPath, buf);

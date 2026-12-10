@@ -164,19 +164,46 @@ function frameHTML(f: Frame, th: Theme, ratio: "4:5" | "9:16"): string {
 }
 
 /* ---------- fond IA optionnel (OpenAI GPT Image 2.5, sinon Gemini) ---------- */
-async function aiBackground(brand: Brand, profile: StyleProfile | null, th: Theme, idea: string, ratio: "4:5" | "9:16", fast: boolean): Promise<string | null> {
-  const provider = aiBackgroundProvider(fast);
-  if (!provider) return null;
+type Ref = { buf: Buffer; mime: string; name: string };
+interface BgImage { uri: string; ref: Ref }
+
+/** Images d'inspiration de la marque (4 max), lues une seule fois par rendu. */
+async function inspirationRefs(brand: Brand): Promise<Ref[]> {
+  const refs: Ref[] = [];
   try {
-    const refs: { buf: Buffer; mime: string; name: string }[] = [];
     for (const f of (await listInspirations(brand)).slice(0, 4)) {
       const r = await readInspirationFile(brand, f.name);
       if (r) refs.push({ buf: r.buf, mime: r.mime, name: f.name });
     }
+  } catch (err) {
+    console.warn("[render] inspirations illisibles :", err instanceof Error ? err.message : err);
+  }
+  return refs;
+}
+
+/**
+ * Un fond IA. `slide` + `cover` = fond d'une slide intérieure de carrousel : même
+ * univers que la couverture (passée en référence), cadrage et sujet propres à la slide.
+ */
+async function aiBackground(
+  brand: Brand, profile: StyleProfile | null, th: Theme, idea: string, ratio: "4:5" | "9:16", fast: boolean,
+  baseRefs: Ref[], opts: { slide?: Slide; cover?: Ref; position?: string } = {},
+): Promise<BgImage | null> {
+  const provider = aiBackgroundProvider(fast);
+  if (!provider) return null;
+  try {
+    // La couverture passe en tête : c'est elle qui fixe l'univers de toute la série.
+    const refs: Ref[] = opts.cover ? [opts.cover, ...baseRefs.slice(0, 3)] : baseRefs;
+    const serie = opts.slide && opts.cover ? [
+      `Ce fond fait partie d'un CARROUSEL (${opts.position}) : la PREMIÈRE image de référence est la couverture de cette série.`,
+      `Garde exactement son univers : même palette, même lumière, même traitement photo, même style. Change le cadrage et l'angle pour que la slide ne soit pas une copie.`,
+      `Cette slide parle de : « ${opts.slide.title}${opts.slide.body ? ` : ${opts.slide.body}` : ""} ». Illustre ce moment précis, sans écrire le texte.`,
+    ] : [];
     const prompt = [
       `Crée un FOND VISUEL photographique ou graphique pour un visuel de réseau social ${ratio === "9:16" ? "story vertical 9:16" : "portrait 4:5"}, inspiré des images de référence (sujet, textures, ambiance : ${profile?.summary ?? "premium, éditorial"}).`,
       `Palette dominante ${th.bg} / ${th.accent}, poussée à pleine intensité.`,
       `Sujet suggéré : « ${idea} ».`,
+      ...serie,
       `RENDU OBLIGATOIRE : couleurs vives et saturées, contraste fort, noirs profonds et hautes lumières franches, image nette et piquée sur toute la surface, contours précis, éclairage directionnel marqué.`,
       `INTERDIT : effet fondu, délavé, pastel, voile, brume, flou, flou artistique, bokeh, lumière diffuse laiteuse, rendu mat ou désaturé, dégradés estompés, vignettage doux, grain de film.`,
       `Si les images de référence sont plus douces ou délavées, garde leur sujet et leur composition mais PAS leur traitement des couleurs.`,
@@ -190,12 +217,12 @@ async function aiBackground(brand: Brand, profile: StyleProfile | null, th: Them
       `AUCUN texte, aucune lettre, aucun logo, aucun filigrane.`,
     ].join(" ");
     const r = provider.id === "openai"
-      ? await generateImageOpenAI(prompt, { slug: "bg", size: OPENAI_SIZES[ratio], model: fast ? openAIImageModelBatch() : openAIImageModel(), quality: fast ? (process.env.OPENAI_IMAGE_QUALITY_BATCH?.trim() || "medium") : undefined, references: refs.map((x) => ({ data: x.buf, mimeType: x.mime, name: x.name })) })
-      : await generateImage(prompt, { slug: "bg", references: refs.map((x) => ({ data: x.buf.toString("base64"), mimeType: x.mime })) });
+      ? await generateImageOpenAI(prompt, { slug: opts.slide ? "bg-slide" : "bg", size: OPENAI_SIZES[ratio], model: fast ? openAIImageModelBatch() : openAIImageModel(), quality: fast ? (process.env.OPENAI_IMAGE_QUALITY_BATCH?.trim() || "medium") : undefined, references: refs.map((x) => ({ data: x.buf, mimeType: x.mime, name: x.name })) })
+      : await generateImage(prompt, { slug: opts.slide ? "bg-slide" : "bg", references: refs.map((x) => ({ data: x.buf.toString("base64"), mimeType: x.mime })) });
     // data URI : Chrome (Puppeteer) refuse les file:// depuis une page composée en mémoire
     const buf = await fs.readFile(r.absPath);
     const mime = r.absPath.endsWith(".jpg") ? "image/jpeg" : "image/png";
-    return `data:${mime};base64,${buf.toString("base64")}`;
+    return { uri: `data:${mime};base64,${buf.toString("base64")}`, ref: { buf, mime, name: `cover.${mime === "image/jpeg" ? "jpg" : "png"}` } };
   } catch (err) {
     console.warn("[render] fond IA ignoré :", err instanceof Error ? err.message : err);
     return null;
@@ -203,6 +230,15 @@ async function aiBackground(brand: Brand, profile: StyleProfile | null, th: Them
 }
 
 /* ---------- pipeline ---------- */
+/** Temps max consacré aux fonds IA d'un rendu (la route est limitée à 300 s, il faut garder la capture). */
+const BG_BUDGET_MS = 220_000;
+/** `p`, ou null passé `ms`. Le minuteur est annulé dès que `p` répond (sinon il garde la fonction en vie). */
+function withDeadline<T>(p: Promise<T | null>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<null>((r) => { timer = setTimeout(() => r(null), ms); });
+  return Promise.race([p, deadline]).finally(() => clearTimeout(timer));
+}
+
 export interface RenderInput {
   postId: string; platform?: Platform; format: Format; idea: string;
   slides: Slide[]; cta?: string;
@@ -222,8 +258,27 @@ export async function renderVisuals(inp: RenderInput): Promise<string[]> {
     kind: inp.format === "post" || inp.format === "image" ? "post" : inp.format === "story" ? "story" : i === 0 ? "cover" : i === total - 1 ? "cta" : "content",
   }));
   if (inp.aiBackground !== false && frames.length) {
-    const bg = await aiBackground(inp.brand, inp.profile, th, inp.idea, ratio, !!inp.fast);
-    if (bg) frames[0].bgImage = bg; // post / couverture / 1re story
+    const started = Date.now();
+    const refs = await inspirationRefs(inp.brand);
+    const cover = await aiBackground(inp.brand, inp.profile, th, inp.idea, ratio, !!inp.fast, refs);
+    if (cover) {
+      frames[0].bgImage = cover.uri; // post / couverture / 1re story
+      // Carrousel : un fond par slide, tous lancés en même temps, la couverture en référence.
+      // Budget temps : la route a 300 s. Une slide qui échoue ou dépasse le budget
+      // reprend le fond de couverture : jamais de slide « fond uni » au milieu d'une série.
+      if (inp.format === "carousel" && frames.length > 1) {
+        const budget = Math.max(30_000, BG_BUDGET_MS - (Date.now() - started));
+        const rest = frames.slice(1);
+        const bgs = await Promise.all(rest.map((f) => withDeadline(
+          aiBackground(inp.brand, inp.profile, th, inp.idea, ratio, !!inp.fast, refs,
+            { slide: f.slide, cover: cover.ref, position: `slide ${f.i + 1} sur ${total}` }),
+          budget,
+        )));
+        rest.forEach((f, k) => { f.bgImage = bgs[k]?.uri ?? cover.uri; });
+        const ko = bgs.filter((x) => !x).length;
+        if (ko) console.warn(`[render] ${ko}/${rest.length} fond(s) de slide repris de la couverture (échec ou délai).`);
+      }
+    }
   }
 
   const browser = await launchBrowser();

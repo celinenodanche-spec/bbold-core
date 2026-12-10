@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 
 /**
  * Connecteur Nano Banana (Gemini 2.5 Flash Image) — natif REST.
@@ -125,7 +126,7 @@ export async function generateImage(
 
   const timestamp = Date.now();
   const slugBase = opts?.slug || slugifyName(prompt.slice(0, 60));
-  const filename = `${new Date().toISOString().slice(0, 10)}-${slugBase}-${timestamp}.${ext}`;
+  const filename = `${new Date().toISOString().slice(0, 10)}-${slugBase}-${timestamp}-${randomUUID().slice(0, 8)}.${ext}`;
   const absPath = path.join(PUBLIC_IMAGES_DIR, filename);
 
   await fs.mkdir(PUBLIC_IMAGES_DIR, { recursive: true });

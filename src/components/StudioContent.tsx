@@ -993,7 +993,7 @@ function InspirationsPanel({ bs, activeBrand, onChange }: { bs: BrandState; acti
       {err && <div className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-[11px] text-red-600">{err}</div>}
       <p className="mt-2 text-[10px] text-[var(--color-muted)]">
         {bs.aiBackground
-          ? <>🎨 Fond IA actif : <b>{bs.aiProvider}</b> pour une idée seule, <b>{bs.aiProviderBatch}</b> en mode Série — généré à partir de tes inspirations pour le post, la couverture et la 1ʳᵉ story.</>
+          ? <>🎨 Fond IA actif : <b>{bs.aiProvider}</b> pour une idée seule, <b>{bs.aiProviderBatch}</b> en mode Série — généré à partir de tes inspirations pour le post, chaque slide du carrousel (même univers que la couverture) et la 1ʳᵉ story.</>
           : <>Fond IA inactif : ajoute une clé OpenAI (GPT Image 2.5) via « Connecter mes outils » pour des fonds générés à partir de tes inspirations.</>}
       </p>
     </div>
