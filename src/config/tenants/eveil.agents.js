@@ -43,6 +43,8 @@ const eveilAgents = {
   // Imani : réglages de la recherche de prospects.
   prospection: {
     signature: 'Éliane',
+    // Qui parle dans le message : la personne qui signe, pas l'agente.
+    role: 'fondatrice',
     villeDefaut: 'Cotonou',
     indicatif: '229',  // numéros béninois sans indicatif → +229
     niches: [

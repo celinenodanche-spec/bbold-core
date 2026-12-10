@@ -1,5 +1,6 @@
 import { prospectionActive, readLeads, refusInactive, updateLead } from "@/lib/prospection/store";
 import { cleanEmails, verifyEmails } from "@/lib/prospection/verify";
+import { decoderEntites } from "@/lib/prospection/texte";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
         html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
         html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i)?.[1];
       const titre = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1];
-      description = [titre?.trim(), meta?.trim()].filter(Boolean).join(" — ").slice(0, 400);
+      description = [titre && decoderEntites(titre), meta && decoderEntites(meta)].filter(Boolean).join(" — ").slice(0, 400);
     } catch {
       // site injoignable : on garde ce qu'on a
     }

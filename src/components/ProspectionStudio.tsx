@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/access";
+import { decoderEntites } from "@/lib/prospection/texte";
 import { T, C, RGB, UI, B, r } from "@/config/tenant";
 
 /**
@@ -413,7 +414,7 @@ function Fiche({ lead: l, indicatif, occupe, champ, bouton, onEnrich, onWrite, o
         {l.emails?.length ? <div>✉️ {l.emails.join(", ")} {l.emailVerified ? <span style={{ color: C.secondary, fontWeight: 700 }}>· domaine valide</span> : <span style={{ opacity: 0.6 }}>· non vérifié</span>}</div> : null}
         {l.website && <div>🌐 <a href={l.website} target="_blank" rel="noopener noreferrer" style={{ color: C.primary }}>{l.website.replace(/^https?:\/\//, "").slice(0, 40)}</a></div>}
         {l.mapsUrl && <div>📍 <a href={l.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ color: C.primary }}>Voir sur Google Maps</a></div>}
-        {l.insights && <div style={{ marginTop: 4, fontStyle: "italic", color: `rgba(${RGB.text},0.65)` }}>{l.insights}</div>}
+        {l.insights && <div style={{ marginTop: 4, fontStyle: "italic", color: `rgba(${RGB.text},0.65)` }}>{decoderEntites(l.insights)}</div>}
       </div>
 
       {(l.status === "pret" || l.status === "contacte") && brouillon && (
