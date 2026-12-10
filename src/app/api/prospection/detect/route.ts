@@ -66,6 +66,7 @@ export async function GET(req: Request) {
           ville,
           category: p.categoryName,
           address: p.address,
+          pays: p.countryCode?.toUpperCase(),
           phone: p.phoneUnformatted || p.phone,
           website: p.website,
           mapsUrl: p.url,

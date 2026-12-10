@@ -45,8 +45,11 @@ const eveilAgents = {
     signature: 'Éliane',
     // Qui parle dans le message : la personne qui signe, pas l'agente.
     role: 'fondatrice',
-    villeDefaut: 'Cotonou',
-    indicatif: '229',  // numéros béninois sans indicatif → +229
+    // Imani prospecte partout : la ville se tape à chaque recherche (la dernière est mémorisée).
+    villeDefaut: '',
+    // Repli pour les fiches sans pays (trouvées avant l'ajout du pays, toutes à Cotonou).
+    // Les nouvelles fiches prennent l'indicatif de leur propre pays.
+    indicatif: '229',
     niches: [
       'clinique', 'hôtel', 'centre d\'appels', 'banque', 'sage-femme',
       'maternité', 'salle de sport', 'studio de yoga', 'institut de beauté', 'spa',

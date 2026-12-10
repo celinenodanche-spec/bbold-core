@@ -34,6 +34,8 @@ async function api<R>(chemin: string, init?: RequestInit): Promise<R> {
 export interface GmapsPlace {
   title?: string;
   address?: string;
+  /** Code pays ISO (ex. MQ, BJ, FR). */
+  countryCode?: string;
   phone?: string;
   phoneUnformatted?: string;
   website?: string;

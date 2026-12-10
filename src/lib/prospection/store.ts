@@ -22,6 +22,8 @@ export interface Lead {
   ville: string;
   category?: string;
   address?: string;
+  /** Code pays ISO du lieu (Google Maps) : indicatif WhatsApp et langue du message. */
+  pays?: string;
   phone?: string;
   website?: string;
   mapsUrl?: string;

@@ -2,6 +2,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { generateText } from "ai";
 import { T } from "@/config/tenant";
 import { decoderEntites } from "@/lib/prospection/texte";
+import { infoPays, langueDuLieu } from "@/lib/prospection/pays";
 import { prospectionActive, readLeads, refusInactive, updateLead } from "@/lib/prospection/store";
 
 export const runtime = "nodejs";
@@ -33,6 +34,8 @@ export async function POST(req: Request) {
     const cfg = T.agents.prospection;
     const signataire = cfg?.signature ?? T.orchestrator;
     const role: string | undefined = cfg?.role;
+    const langue = langueDuLieu(lead.pays, lead.address);
+    const lieu = [lead.ville, infoPays(lead.pays)?.nom].filter(Boolean).join(", ");
     const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const { text } = await generateText({
       model: anthropic("claude-sonnet-5"),
@@ -41,7 +44,7 @@ export async function POST(req: Request) {
 
 Rédige une première prise de contact pour ce lieu :
 - Nom : ${lead.name}
-- Activité : ${lead.category ?? lead.niche} à ${lead.ville}
+- Activité : ${lead.category ?? lead.niche} à ${lieu}${lead.address ? ` (${lead.address})` : ""}
 - Site : ${lead.website ?? "aucun"}
 - Réputation (contexte seulement, ne pas citer) : ${lead.reviewsCount ?? 0} avis Google, note ${lead.rating ?? "?"}/5
 - Ce qu'on sait : ${lead.insights ? decoderEntites(lead.insights) : "rien de plus"}
@@ -59,6 +62,8 @@ Règles STRICTES :
 - Ne cite jamais la note ni le nombre d'avis Google : ça sonne automatique.
 - Ne suppose jamais le genre de la personne qui lira : pas de « intéressée », « ravie », « chère ». Tournures neutres (« Un échange vous tenterait-il ? »).
 - ${signataire} se présente${role ? ` comme ${role} de ${T.name}` : ""}, jamais avec un autre titre.
+
+LANGUE : écris l'objet, l'email et le WhatsApp en ${langue}${langue === "français" ? "" : ", avec le registre poli et professionnel d'usage dans cette langue (équivalent du vouvoiement)"}. Seules les clés JSON restent en anglais.
 
 Réponds UNIQUEMENT en JSON valide :
 {"subject": "...", "email": "...", "whatsapp": "..."}`,

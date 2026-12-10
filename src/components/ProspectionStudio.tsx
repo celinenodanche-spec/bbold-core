@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/access";
 import { decoderEntites } from "@/lib/prospection/texte";
+import { infoPays, numeroWhatsApp } from "@/lib/prospection/pays";
+export { numeroWhatsApp };
 import { T, C, RGB, UI, B, r } from "@/config/tenant";
 
 /**
@@ -22,6 +24,7 @@ interface Lead {
   ville: string;
   category?: string;
   address?: string;
+  pays?: string;
   phone?: string;
   website?: string;
   mapsUrl?: string;
@@ -48,23 +51,6 @@ const CLE_FORM = "imani.recherche";
 const POLL_MS = 6000;
 const DUREE_MAX_MS = 8 * 60_000;
 
-/**
- * Numéro au format WhatsApp (chiffres seuls, indicatif compris).
- * Au Bénin, le 0 de tête fait partie du numéro depuis 2024 (01 XX XX XX XX) :
- * on ne le retire pas, on ajoute seulement l'indicatif quand il manque.
- */
-export function numeroWhatsApp(phone: string | undefined, indicatif: string): string | null {
-  if (!phone) return null;
-  const brut = phone.trim();
-  let chiffres = brut.replace(/\D/g, "");
-  if (!chiffres) return null;
-  if (brut.startsWith("+")) return chiffres;
-  if (chiffres.startsWith("00")) return chiffres.slice(2);
-  if (!indicatif || chiffres.startsWith(indicatif)) return chiffres;
-  // Le Bénin garde le 0 initial depuis 2024 (01 XX XX XX XX). Ailleurs, le 0 national saute.
-  if (indicatif !== "229") chiffres = chiffres.replace(/^0/, "");
-  return indicatif + chiffres;
-}
 
 async function lireJson(res: Response): Promise<any> {
   try { return await res.json(); } catch { return {}; }
@@ -295,7 +281,7 @@ export default function ProspectionStudio({ agent, onClose }: { agent: AgentProp
             </label>
             <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.accent }}>
               Ville
-              <input value={ville} onChange={(e) => setVille(e.target.value)} placeholder="Ex: Cotonou" disabled={!!recherche} style={{ ...champ, marginTop: 6 }} />
+              <input value={ville} onChange={(e) => setVille(e.target.value)} placeholder="Ex: Fort-de-France, Pointe-à-Pitre, Cotonou, Paris" disabled={!!recherche} style={{ ...champ, marginTop: 6 }} />
             </label>
             <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.accent }}>
               Nombre
@@ -374,7 +360,7 @@ function Fiche({ lead: l, indicatif, occupe, champ, bouton, onEnrich, onWrite, o
   useEffect(() => { setBrouillon(l.outreach); }, [l.outreach]);
 
   const modifie = Boolean(brouillon && l.outreach && (brouillon.subject !== l.outreach.subject || brouillon.email !== l.outreach.email || brouillon.whatsapp !== l.outreach.whatsapp));
-  const wa = numeroWhatsApp(l.phone, indicatif);
+  const wa = numeroWhatsApp(l.phone, l.pays, indicatif);
   const email = l.emails?.[0];
   const couleur: Record<Status, string> = { detecte: `rgba(${RGB.text},0.45)`, enrichi: C.primary, pret: C.accent, contacte: C.secondary };
 
@@ -401,7 +387,7 @@ function Fiche({ lead: l, indicatif, occupe, champ, bouton, onEnrich, onWrite, o
         <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: UI.fontTitle, fontSize: 16, fontWeight: 800, lineHeight: 1.25 }}>{l.name}</div>
           <div style={{ fontSize: 12, color: `rgba(${RGB.text},0.6)`, marginTop: 2 }}>
-            {l.category || l.niche} · {l.ville}{l.rating ? ` · ★ ${l.rating} (${l.reviewsCount ?? 0})` : ""}
+            {l.category || l.niche} · {[l.ville, infoPays(l.pays)?.nom].filter(Boolean).join(", ")}{l.rating ? ` · ★ ${l.rating} (${l.reviewsCount ?? 0})` : ""}
           </div>
         </div>
         <span style={{ padding: "3px 10px", borderRadius: r(20), fontSize: 10, fontWeight: 800, letterSpacing: "0.06em", color: couleur[l.status], border: `1px solid ${couleur[l.status]}`, whiteSpace: "nowrap" }}>
