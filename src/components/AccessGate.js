@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { lireCode, ecrireCode, EVENEMENT_REFUS } from '../lib/access'
-import { T, C, RGB, B } from '@/config/tenant'
+import { T, C, RGB, B, UI } from '@/config/tenant'
 import TenantLogo from './TenantLogo'
 
 
@@ -67,7 +67,7 @@ export default function AccessGate({ children }) {
             <TenantLogo size={52} style={{ marginBottom:18 }} />
 
             <div style={{
-              fontFamily:'Georgia,serif', fontSize:22, fontWeight:900, color:B.white, marginBottom:6,
+              fontFamily:UI.fontTitle, fontSize:22, fontWeight:900, color:B.white, marginBottom:6,
             }}>{T.name} <span style={{ fontWeight:300, fontSize:16, color:B.gold }}>{T.product}</span></div>
 
             {etat === 'verif' ? (
@@ -87,7 +87,7 @@ export default function AccessGate({ children }) {
                   autoComplete="current-password"
                   style={{
                     width:'100%', padding:'13px 16px', textAlign:'center',
-                    background:`rgba(${RGB.primary},0.12)`,
+                    background:B.field ?? `rgba(${RGB.primary},0.12)`,
                     border:`1px solid ${erreur ? '#dc2626' : `rgba(${RGB.accent},0.3)`}`,
                     borderRadius:12, color:B.white, fontSize:15, letterSpacing:'0.1em',
                     outline:'none', marginBottom:12,
@@ -103,7 +103,7 @@ export default function AccessGate({ children }) {
                       ? `rgba(${RGB.accent},0.25)`
                       : `linear-gradient(135deg,${B.gold}cc,${B.goldLight}88)`,
                     border:`1px solid ${B.gold}88`, borderRadius:12,
-                    color: envoi || !code.trim() ? `rgba(${RGB.text},0.4)` : B.black,
+                    color: envoi || !code.trim() ? `rgba(${RGB.text},0.4)` : B.onGold,
                     fontSize:13, fontWeight:800,
                     cursor: envoi || !code.trim() ? 'default' : 'pointer',
                   }}

@@ -37,6 +37,25 @@ const bbold = {
     text: '#faf8fb',        // texte principal
   },
 
+  // ─── Apparence de l'interface ──────────────────────────────────────────────
+  ui: {
+    theme: 'dark', onFill: null,
+    fontTitle: 'Georgia,serif',            // titres, prénoms des agents
+    fontText: 'system-ui,sans-serif',      // texte courant
+    fontCss: null,                         // feuille Google Fonts à charger, ou null
+    radiusScale: 1,                        // 1 = arrondis d'origine
+    surface: null,                         // fond des cartes ; null = teinte de primary
+    cardShadow: 'none',                    // ombre des cartes au repos
+    shadeRGB: '0,0,0',                     // fond des zones de saisie / blocs de texte
+    avatarDir: '/avatars',                 // portraits des 5 agents
+    orchestratorAvatar: null,              // portrait de l'orchestratrice ; null = logo
+    agentPalette: null,                    // null = couleurs propres à chaque agent
+    status: {
+      danger: '#ff6b6b', dangerSoft: '#f87171', success: '#4ade80', successSoft: '#6ee7b7',
+      teal: '#0d9488', tealLight: '#5eead4', tealRGB: '13,148,136',
+    },
+  },
+
   // ─── Marché ────────────────────────────────────────────────────────────────
   market: {
     timeZone: 'America/Martinique',
@@ -84,6 +103,9 @@ const bbold = {
     audience: 'Ex: TPE et commerçants martiniquais qui cherchent un imprimeur fiable',
     brandSpecifs: 'Ex: Ton cash, pas de clichés, références antillaises',
     handle: '@exoticevent',
+    secteur: 'Imprimerie digitale',
+    cible: 'Ex: TPE locales 30-50 ans, budget com < 2k/mois',
+    ideeZara: 'Idées de posts pour lancer mon offre de branding',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────

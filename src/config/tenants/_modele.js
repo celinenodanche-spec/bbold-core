@@ -41,6 +41,26 @@ const modele = {
     text: '#f8fafc',        // texte principal (clair)
   },
 
+  // ─── Apparence de l'interface ──────────────────────────────────────────────
+  // Thème clair : voir tenants/eveil.js (fond crème, texte foncé, avatars propres).
+  ui: {
+    theme: 'dark', onFill: null,
+    fontTitle: 'Georgia,serif',
+    fontText: 'system-ui,sans-serif',
+    fontCss: null,
+    radiusScale: 1,
+    surface: null,
+    cardShadow: 'none',
+    shadeRGB: '0,0,0',
+    avatarDir: '/avatars',
+    orchestratorAvatar: null,
+    agentPalette: null,
+    status: {
+      danger: '#ff6b6b', dangerSoft: '#f87171', success: '#4ade80', successSoft: '#6ee7b7',
+      teal: '#0d9488', tealLight: '#5eead4', tealRGB: '13,148,136',
+    },
+  },
+
   // ─── Marché ────────────────────────────────────────────────────────────────
   market: {
     timeZone: 'Europe/Paris',               // fuseau IANA : dates des calendriers et veilles
@@ -95,6 +115,9 @@ const modele = {
     audience: 'Ex: Jeunes parents urbains qui cherchent une déco durable',
     brandSpecifs: 'Ex: Ton chaleureux, pas de jargon',
     handle: '@nom',
+    secteur: 'Décoration',
+    cible: 'Ex: Jeunes parents urbains, budget déco moyen',
+    ideeZara: 'Idées de posts pour lancer ma nouvelle collection',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────

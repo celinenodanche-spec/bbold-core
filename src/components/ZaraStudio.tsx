@@ -5,7 +5,7 @@ import { ZaraChat, WELCOME, type Msg } from "./ZaraChat";
 import { apiFetch } from "@/lib/access";
 import { isPlatformEnabled } from "@/lib/studio/platforms";
 import { briefFromMessage } from "@/lib/studio/briefFallback";
-import { T, C, RGB } from "@/config/tenant";
+import { T, C, RGB, UI } from "@/config/tenant";
 
 /**
  * Zara (B.BOLD Core) :
@@ -70,7 +70,7 @@ export default function ZaraStudio({ onClose }: { onClose: () => void }) {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 22 }}>🎨</span>
             <div>
-              <div style={{ fontFamily: "Georgia,serif", fontSize: 17, fontWeight: 900, color: `${C.text}`, lineHeight: 1 }}>Zara</div>
+              <div style={{ fontFamily: UI.fontTitle, fontSize: 17, fontWeight: 900, color: `${C.text}`, lineHeight: 1 }}>Zara</div>
               <div style={{ fontSize: 11, color: `${C.accent}`, fontWeight: 600, letterSpacing: "0.08em", marginTop: 3 }}>{T.name} · discussion & studio de contenu</div>
             </div>
           </div>

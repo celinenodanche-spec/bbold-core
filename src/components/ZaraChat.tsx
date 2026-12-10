@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { apiFetch } from "@/lib/access";
-import { C } from "@/config/tenant";
+import { C, T } from "@/config/tenant";
 
 export interface Msg { role: "user" | "assistant"; content: string }
 
@@ -72,7 +72,7 @@ export function ZaraChat({ messages, setMessages, onGoStudio, preparing = false 
       <div style={{ display: "flex", gap: 8, paddingTop: 12, marginTop: 8, borderTop: "1px solid #E2DFE9" }}>
         <textarea value={input} onChange={(e) => { setInput(e.target.value); if (error) setError(null); }} rows={2}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-          placeholder="Écris à Zara… (ex. « Idées de posts pour lancer mon offre de branding »)"
+          placeholder={`Écris à Zara… (ex. « ${T.examples.ideeZara} »)`}
           style={{ flex: 1, resize: "none", border: "1px solid #E2DFE9", borderRadius: 12, padding: "10px 12px", fontSize: 14, fontFamily: "inherit", color: "#0A0A0A", background: "#fff" }} />
         <button onClick={send} disabled={busy || preparing || !input.trim()}
           style={{ padding: "0 20px", borderRadius: 12, background: "#0A0A0A", color: "#fff", fontSize: 14, fontWeight: 700, cursor: busy ? "default" : "pointer", opacity: busy || preparing || !input.trim() ? 0.5 : 1, border: 0 }}>

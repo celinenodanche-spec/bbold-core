@@ -2,19 +2,19 @@
 import ZaraStudio from './ZaraStudio'
 import { useState, useEffect, useRef } from 'react'
 import { apiFetch } from '../lib/access'
-import { T, C, RGB, B } from '@/config/tenant'
+import { T, C, RGB, B, UI, r, agentTint } from '@/config/tenant'
 import TenantLogo from './TenantLogo'
 
 
-const AGENTS = [
+const AGENTS = ([
   { id:'stratege',     emoji:'🎯', prenom:'Maeva', title:'Stratège & Brief',    model:'OPUS',   color:B.magenta,    accent:B.lilas },
   { id:'createur',     emoji:'✍️', prenom:'Lola',  title:'Créatrice Contenu',  model:'SONNET', color:B.violetDeep, accent:`${C.softAlt}` },
   { id:'designer',     emoji:'🎨', prenom:'Zara',  title:'Designer',            model:'SONNET', color:B.gold,       accent:B.goldLight },
   { id:'analyste',     emoji:'📊', prenom:'Inès',  title:'Analyste & Plan 3D', model:'OPUS',   color:B.magenta,    accent:B.lilas },
   { id:'presentateur', emoji:'🎤', prenom:'Naïa',  title:'Présentatrice',       model:'SONNET', color:B.violetDeep, accent:`${C.softAlt}` },
-]
+]).map(agentTint)
 
-const SUPPORT_AGENTS = [
+const SUPPORT_AGENTS = ([
   { id:'gmail',      emoji:'📧', name:'J.K. Rowling',      subtitle:'Email professionnel — objet + corps + CTA en 30 secondes.',                                  color:'#3b82f6', accent:'#93c5fd' },
   { id:'fireflies',  emoji:'🔥', name:'Erin Brockovich',   subtitle:'Capture tout, oublie rien — extrait un brief béton depuis tes notes de réunion.',            color:'#10b981', accent:'#6ee7b7' },
   { id:'cv',         emoji:'📁', name:'Marie Kondo',       subtitle:'Elle range, classe, structure. Chaque livrable archivé avec frontmatter YAML.',              color:'#f97316', accent:'#fdba74' },
@@ -27,7 +27,7 @@ const SUPPORT_AGENTS = [
   { id:'influence',  emoji:'🌟', name:'Kris Jenner',       subtitle:'Elle a transformé une famille en empire. Stratégie influenceurs + brief + approche.',         color:'#ec4899', accent:'#f9a8d4' },
   { id:'offre',      emoji:'📋', name:'Oprah Winfrey',     subtitle:'"You get a car." — Proposition commerciale irrésistible prête à envoyer.',                   color:'#059669', accent:'#6ee7b7' },
   { id:'seo',        emoji:'🔎', name:'Ada Lovelace',      subtitle:'Première programmatrice de l\'histoire. Article SEO complet, optimisé pour les algorithmes.', color:'#0891b2', accent:'#67e8f9' },
-]
+]).map(agentTint)
 
 const PIPELINE_STEPS = [
   { id:'stratege',     prenom:'Maeva', emoji:'🎯', folder:'briefs/',         color:B.magenta    },
@@ -70,7 +70,7 @@ Analyse le brief, justifie tes choix en 2-3 phrases claires, puis termine OBLIGA
 
 function getAvatarPath(id) {
   const map = { stratege:'maeva', createur:'lola', designer:'zara', analyste:'ines', presentateur:'naia' }
-  return `/avatars/${map[id]}.png`
+  return `${UI.avatarDir}/${map[id]}.png`
 }
 
 // ─── Historique ───────────────────────────────────────────────────────────────
@@ -209,9 +209,9 @@ const FORMS = {
 Pour chaque brief, tu identifies OBLIGATOIREMENT 3 concurrents directs réels dans le même département que le client, proposant le même type de produits ou services. Si tu ne connais pas d'acteurs locaux certains, tu identifies les types d'acteurs les plus probables avec leurs caractéristiques générales tout en le précisant. Tu analyses ensuite leurs positionnements pour en déduire le territoire disponible pour le client.`,
     fields: [
       { key:'client',   label:'Nom du client',      type:'text',     placeholder:`${T.examples.client}` },
-      { key:'secteur',  label:"Secteur & territoire", type:'text',    placeholder:`Ex: Imprimerie digitale, ${T.examples.lieu}` },
+      { key:'secteur',  label:"Secteur & territoire", type:'text',    placeholder:`Ex: ${T.examples.secteur}, ${T.examples.lieu}` },
       { key:'objectif', label:'Objectif principal', type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté'] },
-      { key:'icp',      label:'Cible / ICP',        type:'textarea', placeholder:'Ex: TPE locales 30-50 ans, budget com < 2k/mois' },
+      { key:'icp',      label:'Cible / ICP',        type:'textarea', placeholder:T.examples.cible },
       { key:'budget',   label:'Budget mensuel',     type:'text',     placeholder:'Ex: 1 500€/mois' },
     ],
     userPrompt: (d) => `CLIENT : ${d.client||'—'}
@@ -451,9 +451,9 @@ const SUPPORT_FORMS = {
 
 const CAMPAIGN_FIELDS = [
   { key:'client',      label:'Nom du client',        type:'text',     placeholder:`${T.examples.client}` },
-  { key:'secteur',     label:'Secteur & territoire', type:'text',     placeholder:`Ex: Imprimerie digitale, ${T.examples.lieu}` },
+  { key:'secteur',     label:'Secteur & territoire', type:'text',     placeholder:`Ex: ${T.examples.secteur}, ${T.examples.lieu}` },
   { key:'objectif',    label:'Objectif principal',   type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté','Lancement produit/service'] },
-  { key:'cible',       label:'Cible / ICP',          type:'textarea', placeholder:'Ex: TPE locales 30-50 ans, budget com < 2k/mois' },
+  { key:'cible',       label:'Cible / ICP',          type:'textarea', placeholder:T.examples.cible },
   { key:'budget',      label:'Budget mensuel',       type:'text',     placeholder:'Ex: 1 500€/mois' },
   { key:'plateformes', label:'Plateformes cibles',   type:'select',   options:['LinkedIn + Meta','Instagram seul','LinkedIn seul','Meta (FB+IG)','Tous les canaux'] },
   { key:'ton',         label:'Ton de marque',        type:'select',   options:['Cash & direct','Inspirationnel','Éducatif','Humoristique','Premium & luxe'] },
@@ -465,12 +465,21 @@ function Eye({ size = 28 }) {
   return <TenantLogo size={size} />
 }
 
+/** Portrait de l'orchestratrice si le tenant en a un, sinon le logo. */
+function OrchAvatar({ size = 44 }) {
+  if (!UI.orchestratorAvatar) return <Eye size={size}/>
+  const s = Math.round(size * 1.5) // un visage se lit plus grand qu'un pictogramme
+  return <img src={UI.orchestratorAvatar} alt={T.orchestrator} width={s} height={s}
+    style={{ width:s, height:s, borderRadius:'50%', objectFit:'cover', objectPosition:'top center',
+      border:`2px solid ${B.gold}66`, boxShadow:UI.cardShadow, flexShrink:0 }}/>
+}
+
 // ─── Shared field renderer ────────────────────────────────────────────────────
 
 function FieldGroup({ field, value, onChange, accentColor }) {
   const baseStyle = {
-    width:'100%', padding:'10px 14px', borderRadius:'10px',
-    background:`rgba(${RGB.primary},0.15)`, border:`1px solid ${accentColor || B.gold}33`,
+    width:'100%', padding:'10px 14px', borderRadius:r(10),
+    background:B.field ?? `rgba(${RGB.primary},0.15)`, border:`1px solid ${accentColor || B.gold}33`,
     color:B.white, fontSize:'13px', outline:'none',
   }
   return (
@@ -488,7 +497,7 @@ function FieldGroup({ field, value, onChange, accentColor }) {
         <textarea value={value||''} onChange={e=>onChange(e.target.value)}
           placeholder={field.placeholder}
           rows={['transcript','contenu','piliers','debelvoix_analyse','sujet','besoin','services'].includes(field.key) ? 6 : 3}
-          style={{ ...baseStyle, resize:'vertical', fontFamily:'system-ui,sans-serif', lineHeight:'1.5' }}/>
+          style={{ ...baseStyle, resize:'vertical', fontFamily:UI.fontText, lineHeight:'1.5' }}/>
       ) : (
         <input type="text" value={value||''} onChange={e=>onChange(e.target.value)}
           placeholder={field.placeholder} style={baseStyle}/>
@@ -561,17 +570,17 @@ function Modal({ agent, onClose }) {
       display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}
       onClick={e => e.target === e.currentTarget && onClose()}>
       <div style={{ background:`linear-gradient(160deg,${C.bgAlt} 0%,${C.bg} 60%)`,
-        border:`1px solid ${agent.color}44`, borderRadius:'20px', padding:'32px',
+        border:`1px solid ${agent.color}44`, borderRadius:r(20), padding:'32px',
         width:'100%', maxWidth:'660px', maxHeight:'90vh', overflowY:'auto',
         position:'relative', boxShadow:`0 0 60px ${agent.color}22` }}>
         <button onClick={onClose} style={{ position:'absolute', top:'16px', right:'16px',
-          background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:'8px',
+          background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:r(8),
           color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
         <div style={{ display:'flex', alignItems:'center', gap:'16px', marginBottom:'24px' }}>
           <img src={getAvatarPath(agent.id)} alt={agent.prenom}
             style={{ width:'56px', height:'56px', borderRadius:'50%', objectFit:'cover', objectPosition:'top', border:`2px solid ${agent.color}66` }}/>
           <div>
-            <div style={{ fontFamily:'Georgia,serif', fontSize:'20px', fontWeight:'900', color:B.white }}>{form.title}</div>
+            <div style={{ fontFamily:UI.fontTitle, fontSize:'20px', fontWeight:'900', color:B.white }}>{form.title}</div>
             <div style={{ fontSize:'12px', color:`rgba(${RGB.text},0.45)` }}>{form.subtitle}</div>
           </div>
         </div>
@@ -596,21 +605,21 @@ function Modal({ agent, onClose }) {
                   <button onClick={() => fileInputRef.current?.click()} style={{
                     width:'100%', padding:'14px',
                     background:`rgba(${RGB.accent},0.07)`, border:`1px dashed ${B.gold}44`,
-                    borderRadius:'10px', color:B.gold, fontSize:'12px', cursor:'pointer',
+                    borderRadius:r(10), color:B.gold, fontSize:'12px', cursor:'pointer',
                     display:'flex', alignItems:'center', justifyContent:'center', gap:'8px',
                   }}>
                     <span style={{ fontSize:'18px' }}>📎</span>
                     Uploader une image de référence (JPG, PNG, WebP — max 5 Mo)
                   </button>
                 ) : (
-                  <div style={{ position:'relative', borderRadius:'10px', overflow:'hidden', border:`1px solid ${B.gold}44` }}>
+                  <div style={{ position:'relative', borderRadius:r(10), overflow:'hidden', border:`1px solid ${B.gold}44` }}>
                     <img src={imagePreview} alt="Référence" style={{ width:'100%', maxHeight:'180px', objectFit:'cover', display:'block' }}/>
                     <div style={{ position:'absolute', inset:0, background:`rgba(${RGB.bg},0.55)`,
                       display:'flex', alignItems:'center', justifyContent:'center', gap:'10px' }}>
                       <span style={{ fontSize:'11px', color:B.goldLight, fontWeight:'600' }}>✓ Zara analysera ce style</span>
                       <button onClick={() => { setImagePreview(null); setImageBase64(null); setImageMediaType(null); if(fileInputRef.current) fileInputRef.current.value='' }}
                         style={{ padding:'4px 10px', background:'rgba(255,107,107,0.2)', border:'1px solid rgba(255,107,107,0.4)',
-                          borderRadius:'6px', color:'#ff6b6b', fontSize:'10px', cursor:'pointer' }}>
+                          borderRadius:r(6), color:UI.status.danger, fontSize:'10px', cursor:'pointer' }}>
                         Retirer
                       </button>
                     </div>
@@ -619,11 +628,11 @@ function Modal({ agent, onClose }) {
               </div>
             )}
 
-            {error && <div style={{ color:'#ff6b6b', fontSize:'12px', marginBottom:'12px' }}>⚠ {error}</div>}
+            {error && <div style={{ color:UI.status.danger, fontSize:'12px', marginBottom:'12px' }}>⚠ {error}</div>}
             <button onClick={generate} style={{ width:'100%', padding:'14px',
               background:`linear-gradient(135deg,${agent.color},${B.violetDeep})`,
-              border:`1px solid ${agent.color}66`, borderRadius:'12px',
-              color:B.white, fontSize:'14px', fontWeight:'700', cursor:'pointer' }}>
+              border:`1px solid ${agent.color}66`, borderRadius:r(12),
+              color:B.onFill, fontSize:'14px', fontWeight:'700', cursor:'pointer' }}>
               ✦ Activer {agent.prenom} →
             </button>
           </>
@@ -643,8 +652,8 @@ function Modal({ agent, onClose }) {
                 Réponse de {agent.prenom}
               </div>
               <div style={{ background:`rgba(${RGB.bg},0.5)`, border:`1px solid ${agent.color}33`,
-                borderRadius:'12px', padding:'18px', fontSize:'13px', color:`rgba(${RGB.text},0.85)`,
-                lineHeight:'1.75', whiteSpace:'pre-wrap', maxHeight:'360px', overflowY:'auto', fontFamily:'system-ui,sans-serif' }}>
+                borderRadius:r(12), padding:'18px', fontSize:'13px', color:`rgba(${RGB.text},0.85)`,
+                lineHeight:'1.75', whiteSpace:'pre-wrap', maxHeight:'360px', overflowY:'auto', fontFamily:UI.fontText }}>
                 {response}
               </div>
             </div>
@@ -652,7 +661,7 @@ function Modal({ agent, onClose }) {
               <button onClick={async () => { const ok = await copierTexte(response); setCopied(ok ? true : 'echec'); setTimeout(()=>setCopied(false),2200) }}
                 style={{ flex:1, minWidth:'140px', padding:'12px',
                   background: copied ? `rgba(${RGB.accent},0.2)` : `rgba(${RGB.primary},0.3)`,
-                  border:`1px solid ${copied ? B.gold : agent.color}55`, borderRadius:'10px',
+                  border:`1px solid ${copied ? B.gold : agent.color}55`, borderRadius:r(10),
                   color: copied ? B.goldLight : B.white, fontSize:'13px', fontWeight:'600', cursor:'pointer' }}>
                 {copied === 'echec' ? '✕ Copie refusée' : copied ? '✓ Copié !' : '📋 Copier'}
               </button>
@@ -661,8 +670,8 @@ function Modal({ agent, onClose }) {
                   onClick={() => copierTexte(response)}
                   style={{ flex:1, minWidth:'140px', padding:'12px',
                     background:'linear-gradient(135deg,#7c3aed,#4f46e5)',
-                    border:'1px solid #7c3aed88', borderRadius:'10px',
-                    color:B.white, fontSize:'13px', fontWeight:'700', cursor:'pointer',
+                    border:'1px solid #7c3aed88', borderRadius:r(10),
+                    color:B.onFill, fontSize:'13px', fontWeight:'700', cursor:'pointer',
                     textDecoration:'none', display:'flex', alignItems:'center', justifyContent:'center', gap:'6px' }}>
                   🎨 Ouvrir Canva
                 </a>
@@ -670,7 +679,7 @@ function Modal({ agent, onClose }) {
             </div>
             {isDesigner && (
               <div style={{ padding:'10px 14px', background:`rgba(${RGB.accent},0.07)`, border:`1px solid ${B.gold}22`,
-                borderRadius:'8px', fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'10px' }}>
+                borderRadius:r(8), fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'10px' }}>
                 💡 Le brief Canva est copié dans ton presse-papier. Clique "Ouvrir Canva" pour créer ton design avec ces specs.
               </div>
             )}
@@ -683,7 +692,7 @@ function Modal({ agent, onClose }) {
             />
             <button onClick={() => { setResponse(''); setData({}); setImagePreview(null); setImageBase64(null); setImageMediaType(null) }}
               style={{ width:'100%', padding:'10px',
-                background:'transparent', border:`1px solid rgba(${RGB.text},0.12)`, borderRadius:'10px',
+                background:'transparent', border:`1px solid rgba(${RGB.text},0.12)`, borderRadius:r(10),
                 color:`rgba(${RGB.text},0.4)`, fontSize:'12px', cursor:'pointer' }}>
               ← Nouveau brief
             </button>
@@ -800,7 +809,7 @@ function NotionSaveWidget({ response, agentEmoji, agentName, clientName, accentC
       {!open && !saved && (
         <button onClick={() => setOpen(true)} style={{
           width:'100%', padding:'11px', display:'flex', alignItems:'center', justifyContent:'center', gap:'7px',
-          background:'rgba(0,0,0,0)', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:'10px',
+          background:'rgba(0,0,0,0)', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:r(10),
           color:`rgba(${RGB.text},0.55)`, fontSize:'12px', fontWeight:'600', cursor:'pointer',
         }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -809,13 +818,13 @@ function NotionSaveWidget({ response, agentEmoji, agentName, clientName, accentC
       )}
       {saved && (
         <div style={{ padding:'11px', textAlign:'center', background:'rgba(16,185,129,0.1)',
-          border:'1px solid rgba(16,185,129,0.3)', borderRadius:'10px',
-          color:'#6ee7b7', fontSize:'12px', fontWeight:'600' }}>
+          border:'1px solid rgba(16,185,129,0.3)', borderRadius:r(10),
+          color:UI.status.successSoft, fontSize:'12px', fontWeight:'600' }}>
           ✓ Ajouté dans Notion
         </div>
       )}
       {open && (
-        <div style={{ background:`rgba(${RGB.bg},0.6)`, border:`1px solid ${color}33`, borderRadius:'12px', padding:'16px' }}>
+        <div style={{ background:`rgba(${RGB.bg},0.6)`, border:`1px solid ${color}33`, borderRadius:r(12), padding:'16px' }}>
           <div style={{ fontSize:'10px', fontWeight:'700', color:`rgba(${RGB.text},0.4)`,
             letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:'8px' }}>
             URL de la page Notion du client
@@ -823,22 +832,22 @@ function NotionSaveWidget({ response, agentEmoji, agentName, clientName, accentC
           <input
             type="text" value={url} onChange={e => { setUrl(e.target.value); setErr('') }}
             placeholder="https://notion.so/..."
-            style={{ width:'100%', padding:'9px 12px', borderRadius:'8px',
-              background:`rgba(${RGB.primary},0.15)`, border:`1px solid ${color}44`,
+            style={{ width:'100%', padding:'9px 12px', borderRadius:r(8),
+              background:B.field ?? `rgba(${RGB.primary},0.15)`, border:`1px solid ${color}44`,
               color:B.white, fontSize:'12px', outline:'none', marginBottom:'8px',
-              fontFamily:'system-ui,sans-serif' }}
+              fontFamily:UI.fontText }}
           />
-          {err && <div style={{ color:'#ff6b6b', fontSize:'11px', marginBottom:'8px' }}>⚠ {err}</div>}
+          {err && <div style={{ color:UI.status.danger, fontSize:'11px', marginBottom:'8px' }}>⚠ {err}</div>}
           <div style={{ display:'flex', gap:'8px' }}>
             <button onClick={save} disabled={saving} style={{
-              flex:1, padding:'9px', borderRadius:'8px', fontSize:'12px', fontWeight:'700', cursor:'pointer',
+              flex:1, padding:'9px', borderRadius:r(8), fontSize:'12px', fontWeight:'700', cursor:'pointer',
               background: saving ? `rgba(${RGB.primary},0.3)` : `linear-gradient(135deg,${color}cc,${color}77)`,
-              border:`1px solid ${color}66`, color:B.white,
+              border:`1px solid ${color}66`, color:B.onFill,
             }}>
               {saving ? '⏳ Envoi…' : '✓ Confirmer'}
             </button>
             <button onClick={() => { setOpen(false); setErr('') }} style={{
-              padding:'9px 14px', borderRadius:'8px', fontSize:'12px', cursor:'pointer',
+              padding:'9px 14px', borderRadius:r(8), fontSize:'12px', cursor:'pointer',
               background:'transparent', border:`1px solid rgba(${RGB.text},0.12)`, color:`rgba(${RGB.text},0.4)`,
             }}>
               Annuler
@@ -874,7 +883,7 @@ function BlocRetouche({ accent, onRetoucher, enCours, historiqueRetouches = [] }
         <div style={{ marginBottom:'10px', display:'flex', flexWrap:'wrap', gap:'6px' }}>
           {historiqueRetouches.map((r, i) => (
             <span key={i} title={r} style={{
-              fontSize:'10px', padding:'3px 9px', borderRadius:'20px',
+              fontSize:'10px', padding:'3px 9px', borderRadius:r(20),
               background:`${accent}12`, border:`1px solid ${accent}33`,
               color:`rgba(${RGB.text},0.55)`, maxWidth:'260px',
               overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap',
@@ -890,7 +899,7 @@ function BlocRetouche({ accent, onRetoucher, enCours, historiqueRetouches = [] }
           onClick={() => setOuvert(true)}
           disabled={enCours}
           style={{
-            width:'100%', padding:'11px', borderRadius:'10px',
+            width:'100%', padding:'11px', borderRadius:r(10),
             background:'transparent', border:`1px dashed ${accent}55`,
             color: enCours ? `rgba(${RGB.text},0.25)` : accent,
             fontSize:'12.5px', fontWeight:'600',
@@ -901,7 +910,7 @@ function BlocRetouche({ accent, onRetoucher, enCours, historiqueRetouches = [] }
         </button>
       ) : (
         <div style={{
-          padding:'14px', borderRadius:'10px',
+          padding:'14px', borderRadius:r(10),
           background:`${accent}0a`, border:`1px solid ${accent}33`,
         }}>
           <div style={{ fontSize:'10px', letterSpacing:'0.15em', color:accent, fontWeight:'600', marginBottom:'8px' }}>
@@ -916,8 +925,8 @@ function BlocRetouche({ accent, onRetoucher, enCours, historiqueRetouches = [] }
             placeholder="Ex : raccourcis les hooks, enlève les emojis, ajoute un CTA à la fin, ton plus direct…"
             style={{
               width:'100%', padding:'10px 13px', boxSizing:'border-box',
-              background:'rgba(0,0,0,0.3)', border:`1px solid rgba(${RGB.text},0.12)`,
-              borderRadius:'8px', color:`rgba(${RGB.text},0.9)`,
+              background:`rgba(${UI.shadeRGB},0.3)`, border:`1px solid rgba(${RGB.text},0.12)`,
+              borderRadius:r(8), color:`rgba(${RGB.text},0.9)`,
               fontSize:'13px', lineHeight:'1.6', outline:'none', resize:'vertical',
             }}
           />
@@ -926,7 +935,7 @@ function BlocRetouche({ accent, onRetoucher, enCours, historiqueRetouches = [] }
               onClick={lancer}
               disabled={!demande.trim()}
               style={{
-                flex:1, padding:'10px', borderRadius:'8px', border:'none',
+                flex:1, padding:'10px', borderRadius:r(8), border:'none',
                 background: demande.trim() ? accent : `rgba(${RGB.text},0.06)`,
                 color: demande.trim() ? `${C.bg}` : `rgba(${RGB.text},0.25)`,
                 fontSize:'12.5px', fontWeight:'700',
@@ -938,7 +947,7 @@ function BlocRetouche({ accent, onRetoucher, enCours, historiqueRetouches = [] }
             <button
               onClick={() => { setOuvert(false); setDemande('') }}
               style={{
-                padding:'10px 18px', borderRadius:'8px',
+                padding:'10px 18px', borderRadius:r(8),
                 background:'transparent', border:`1px solid rgba(${RGB.text},0.12)`,
                 color:`rgba(${RGB.text},0.4)`, fontSize:'12.5px', cursor:'pointer',
               }}
@@ -1071,11 +1080,11 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
       display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}
       onClick={e => e.target === e.currentTarget && onClose()}>
       <div style={{ background:`linear-gradient(160deg,${C.bgAlt} 0%,${C.bg} 60%)`,
-        border:`1px solid ${agent.color}55`, borderRadius:'20px', padding:'32px',
+        border:`1px solid ${agent.color}55`, borderRadius:r(20), padding:'32px',
         width:'100%', maxWidth:'660px', maxHeight:'90vh', overflowY:'auto',
         position:'relative', boxShadow:`0 0 60px ${agent.color}18` }}>
         <button onClick={onClose} style={{ position:'absolute', top:'16px', right:'16px',
-          background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:'8px',
+          background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:r(8),
           color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
         <div style={{ display:'flex', alignItems:'center', gap:'16px', marginBottom:'24px' }}>
           <div style={{ width:'56px', height:'56px', borderRadius:'50%', display:'flex', alignItems:'center',
@@ -1083,7 +1092,7 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
             {agent.emoji}
           </div>
           <div>
-            <div style={{ fontFamily:'Georgia,serif', fontSize:'20px', fontWeight:'900', color:B.white }}>{form.title}</div>
+            <div style={{ fontFamily:UI.fontTitle, fontSize:'20px', fontWeight:'900', color:B.white }}>{form.title}</div>
             <div style={{ fontSize:'12px', color:`rgba(${RGB.text},0.45)` }}>{form.subtitle}</div>
           </div>
         </div>
@@ -1098,15 +1107,15 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
             ))}
             {isOlivia && (
               <div style={{ padding:'10px 14px', background:'rgba(220,38,38,0.06)', border:'1px solid rgba(220,38,38,0.2)',
-                borderRadius:'8px', fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'14px' }}>
+                borderRadius:r(8), fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'14px' }}>
                 📡 Olivia synthétise la veille comm via Claude Opus — campagnes réelles, tendances plateformes, insights actionnables.
               </div>
             )}
-            {error && <div style={{ color:'#ff6b6b', fontSize:'12px', marginBottom:'12px' }}>⚠ {error}</div>}
+            {error && <div style={{ color:UI.status.danger, fontSize:'12px', marginBottom:'12px' }}>⚠ {error}</div>}
             <button onClick={generate} style={{ width:'100%', padding:'14px',
               background:`linear-gradient(135deg,${agent.color}cc,${agent.color}66)`,
-              border:`1px solid ${agent.color}77`, borderRadius:'12px',
-              color:B.white, fontSize:'14px', fontWeight:'700', cursor:'pointer' }}>
+              border:`1px solid ${agent.color}77`, borderRadius:r(12),
+              color:B.onFill, fontSize:'14px', fontWeight:'700', cursor:'pointer' }}>
               ✦ Activer {agent.name} →
             </button>
           </>
@@ -1130,8 +1139,8 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
                 {isOlivia ? '📡 Rapport de veille' : isAnna ? '👑 Brand Board' : `Résultat — ${agent.name}`}
               </div>
               <div style={{ background:`rgba(${RGB.bg},0.5)`, border:`1px solid ${agent.color}33`,
-                borderRadius:'12px', padding:'18px', fontSize:'13px', color:`rgba(${RGB.text},0.85)`,
-                lineHeight:'1.75', whiteSpace:'pre-wrap', maxHeight:'420px', overflowY:'auto', fontFamily:'system-ui,sans-serif' }}>
+                borderRadius:r(12), padding:'18px', fontSize:'13px', color:`rgba(${RGB.text},0.85)`,
+                lineHeight:'1.75', whiteSpace:'pre-wrap', maxHeight:'420px', overflowY:'auto', fontFamily:UI.fontText }}>
                 {response}
               </div>
             </div>
@@ -1154,7 +1163,7 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
               <button onClick={async () => { const ok = await copierTexte(response); setCopied(ok ? true : 'echec'); setTimeout(()=>setCopied(false),2200) }}
                 style={{ flex:1, minWidth:'120px', padding:'12px',
                   background: copied ? `${agent.color}22` : `rgba(${RGB.primary},0.3)`,
-                  border:`1px solid ${agent.color}55`, borderRadius:'10px',
+                  border:`1px solid ${agent.color}55`, borderRadius:r(10),
                   color: copied ? agent.accent : B.white, fontSize:'13px', fontWeight:'600', cursor:'pointer' }}>
                 {copied === 'echec' ? '✕ Copie refusée' : copied ? '✓ Copié !' : '📋 Copier'}
               </button>
@@ -1167,8 +1176,8 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
                   )}
                   style={{ flex:1, minWidth:'180px', padding:'12px',
                     background:`linear-gradient(135deg,${agent.color}cc,${agent.color}77)`,
-                    border:`1px solid ${agent.color}88`, borderRadius:'10px',
-                    color:B.white, fontSize:'13px', fontWeight:'700', cursor:'pointer',
+                    border:`1px solid ${agent.color}88`, borderRadius:r(10),
+                    color:B.onFill, fontSize:'13px', fontWeight:'700', cursor:'pointer',
                     display:'flex', alignItems:'center', justifyContent:'center', gap:'6px' }}>
                   {isAnna ? '👑 Télécharger Brand Board' : '📥 Télécharger Rapport HTML'}
                 </button>
@@ -1177,13 +1186,13 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
 
             {isAnna && (
               <div style={{ padding:'10px 14px', background:'rgba(180,83,9,0.07)', border:'1px solid rgba(180,83,9,0.25)',
-                borderRadius:'8px', fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'10px' }}>
+                borderRadius:r(8), fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'10px' }}>
                 👑 Le brand board HTML s'ouvre dans ton navigateur. Tu peux l'imprimer ou le partager directement au client.
               </div>
             )}
             {isOlivia && (
               <div style={{ padding:'10px 14px', background:'rgba(220,38,38,0.06)', border:'1px solid rgba(220,38,38,0.2)',
-                borderRadius:'8px', fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'10px' }}>
+                borderRadius:r(8), fontSize:'11px', color:`rgba(${RGB.text},0.45)`, marginBottom:'10px' }}>
                 📡 Rapport avec sources cliquables. Le fichier HTML s'ouvre dans ton navigateur.
               </div>
             )}
@@ -1197,7 +1206,7 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
             />
 
             <button onClick={() => { setResponse(''); setData({}) }} style={{ width:'100%', padding:'10px',
-              background:'transparent', border:`1px solid rgba(${RGB.text},0.12)`, borderRadius:'10px',
+              background:'transparent', border:`1px solid rgba(${RGB.text},0.12)`, borderRadius:r(10),
               color:`rgba(${RGB.text},0.4)`, fontSize:'12px', cursor:'pointer' }}>
               ← Nouvelle requête
             </button>
@@ -1223,20 +1232,20 @@ function HistoryModal({ campaign, onClose }) {
     <div style={{ position:'fixed', inset:0, zIndex:1000, background:`rgba(${RGB.bg},0.96)`, backdropFilter:'blur(16px)',
       display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}>
       <div style={{ background:`linear-gradient(160deg,${C.bgAlt} 0%,${C.bg} 60%)`, border:`1px solid ${B.gold}44`,
-        borderRadius:'20px', width:'100%', maxWidth:'900px', maxHeight:'92vh', overflow:'hidden',
+        borderRadius:r(20), width:'100%', maxWidth:'900px', maxHeight:'92vh', overflow:'hidden',
         display:'flex', flexDirection:'column', boxShadow:`0 0 80px ${B.magenta}10` }}>
         <div style={{ padding:'20px 24px 0', display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
           <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
             <Eye size={26}/>
             <div>
-              <div style={{ fontFamily:'Georgia,serif', fontSize:'17px', fontWeight:'900', color:B.white }}>{campaign.client}</div>
+              <div style={{ fontFamily:UI.fontTitle, fontSize:'17px', fontWeight:'900', color:B.white }}>{campaign.client}</div>
               <div style={{ fontSize:'9px', color:B.gold, letterSpacing:'0.18em', marginTop:'2px' }}>
                 {campaign.date} · {campaign.objectif || '—'} · {campaign.plateformes || '—'}
               </div>
             </div>
           </div>
           <button onClick={onClose} style={{ background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`,
-            borderRadius:'8px', color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
+            borderRadius:r(8), color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
         </div>
         <div style={{ height:'1px', background:`linear-gradient(90deg,transparent,${B.gold}66,transparent)`, margin:'16px 0 0' }}/>
         <div style={{ flex:1, overflowY:'auto', padding:'16px 24px 24px', display:'flex', flexDirection:'column', gap:'10px' }}>
@@ -1244,7 +1253,7 @@ function HistoryModal({ campaign, onClose }) {
             const isOpen = expandedStep === idx
             const wordCount = step.output ? step.output.trim().split(/\s+/).length : 0
             return (
-              <div key={step.id} style={{ border:`1px solid ${step.color}33`, borderRadius:'12px', overflow:'hidden' }}>
+              <div key={step.id} style={{ border:`1px solid ${step.color}33`, borderRadius:r(12), overflow:'hidden' }}>
                 <div onClick={() => setExpandedStep(isOpen ? null : idx)}
                   style={{ padding:'12px 16px', display:'flex', alignItems:'center', gap:'10px', cursor:'pointer', background:`${step.color}0d` }}>
                   <img src={getAvatarPath(step.id)} alt={step.prenom}
@@ -1258,14 +1267,14 @@ function HistoryModal({ campaign, onClose }) {
                 </div>
                 {isOpen && (
                   <div style={{ padding:'0 16px 14px' }}>
-                    <div style={{ background:`rgba(${RGB.bg},0.45)`, borderRadius:'10px', padding:'14px',
+                    <div style={{ background:`rgba(${RGB.bg},0.45)`, borderRadius:r(10), padding:'14px',
                       fontSize:'12px', color:`rgba(${RGB.text},0.8)`, lineHeight:'1.78',
-                      whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:'system-ui,sans-serif' }}>
+                      whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:UI.fontText }}>
                       {step.output}
                     </div>
                     <button onClick={async () => { const ok = await copierTexte(step.output); setCopied(ok ? idx : 'echec'); setTimeout(()=>setCopied(null),2200) }}
                       style={{ padding:'7px 14px', background: copied===idx ? `${step.color}18` : `rgba(${RGB.primary},0.2)`,
-                        border:`1px solid ${step.color}44`, borderRadius:'8px',
+                        border:`1px solid ${step.color}44`, borderRadius:r(8),
                         color: copied===idx ? step.color : B.white, fontSize:'11px', cursor:'pointer' }}>
                       {copied === 'echec' ? '✕ Refusé' : copied===idx ? '✓ Copié' : '📋 Copier'}
                     </button>
@@ -1277,13 +1286,13 @@ function HistoryModal({ campaign, onClose }) {
           <div style={{ display:'flex', gap:'10px', marginTop:'6px', flexWrap:'wrap' }}>
             <button onClick={() => downloadMd(campaign, stepsWithOutput)} style={{ flex:1, minWidth:'180px', padding:'10px 20px',
               background:`linear-gradient(135deg,${B.gold}cc,${B.goldLight}88)`, border:`1px solid ${B.gold}88`,
-              borderRadius:'10px', color:B.black, fontSize:'12px', fontWeight:'800', cursor:'pointer' }}>
+              borderRadius:r(10), color:B.onGold, fontSize:'12px', fontWeight:'800', cursor:'pointer' }}>
               ⬇ Télécharger (.md)
             </button>
             <button onClick={async () => { const md = buildMarkdown(campaign, stepsWithOutput); const ok = await copierTexte(md); setCopiedAll(ok ? true : 'echec'); setTimeout(()=>setCopiedAll(false),2200) }}
               style={{ flex:1, minWidth:'180px', padding:'10px 20px',
                 background: copiedAll ? `${B.gold}18` : `rgba(${RGB.primary},0.25)`,
-                border:`1px solid ${copiedAll ? B.gold : B.border}`, borderRadius:'10px',
+                border:`1px solid ${copiedAll ? B.gold : B.border}`, borderRadius:r(10),
                 color: copiedAll ? B.goldLight : B.white, fontSize:'12px', fontWeight:'700', cursor:'pointer' }}>
               {copiedAll === 'echec' ? '✕ Copie refusée' : copiedAll === 'vide' ? '✕ Rien à copier' : copiedAll ? '✓ Copié !' : '📋 Copier tout (.md)'}
             </button>
@@ -1363,20 +1372,20 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
       display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}
       onClick={e => e.target === e.currentTarget && !loading && onClose()}>
       <div style={{ background:`linear-gradient(160deg,${C.bgAlt} 0%,${C.bg} 60%)`,
-        border:`1px solid ${B.gold}55`, borderRadius:'20px', padding:'32px',
+        border:`1px solid ${B.gold}55`, borderRadius:r(20), padding:'32px',
         width:'100%', maxWidth:'700px', maxHeight:'92vh', overflowY:'auto',
         position:'relative', boxShadow:`0 0 80px ${B.gold}18` }}>
 
         {!loading && (
           <button onClick={onClose} style={{ position:'absolute', top:'16px', right:'16px',
-            background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:'8px',
+            background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`, borderRadius:r(8),
             color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
         )}
 
         <div style={{ display:'flex', alignItems:'center', gap:'16px', marginBottom:'8px' }}>
-          <Eye size={44}/>
+          <OrchAvatar size={44}/>
           <div>
-            <div style={{ fontFamily:'Georgia,serif', fontSize:'22px', fontWeight:'900', color:B.white }}>{T.orchestrator}</div>
+            <div style={{ fontFamily:UI.fontTitle, fontSize:'22px', fontWeight:'900', color:B.white }}>{T.orchestrator}</div>
             <div style={{ fontSize:'11px', color:B.gold, letterSpacing:'0.12em' }}>ORCHESTRATRICE · CLAUDE OPUS</div>
           </div>
         </div>
@@ -1391,12 +1400,12 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
               <FieldGroup key={field.key} field={field} value={data[field.key]}
                 onChange={v=>setData({...data,[field.key]:v})} accentColor={B.goldLight}/>
             ))}
-            {error && <div style={{ color:'#ff6b6b', fontSize:'12px', marginBottom:'12px' }}>⚠ {error}</div>}
+            {error && <div style={{ color:UI.status.danger, fontSize:'12px', marginBottom:'12px' }}>⚠ {error}</div>}
             <button onClick={analyse} disabled={!data.client || !data.projet} style={{
               width:'100%', padding:'15px',
               background: (data.client && data.projet) ? `linear-gradient(135deg,${B.gold}cc,${B.goldLight}88)` : `rgba(${RGB.accent},0.1)`,
               border:`1px solid ${(data.client && data.projet) ? B.gold+'88' : `rgba(${RGB.accent},0.15)`}`,
-              borderRadius:'12px', color: (data.client && data.projet) ? B.black : `rgba(${RGB.text},0.25)`,
+              borderRadius:r(12), color: (data.client && data.projet) ? B.onGold : `rgba(${RGB.text},0.25)`,
               fontSize:'14px', fontWeight:'800', cursor: (data.client && data.projet) ? 'pointer' : 'not-allowed',
             }}>
               ✦ Analyser le projet →
@@ -1416,9 +1425,9 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
         {response && !loading && (
           <>
             <div style={{ background:`rgba(${RGB.bg},0.5)`, border:`1px solid ${B.gold}28`,
-              borderRadius:'12px', padding:'16px', fontSize:'12.5px', color:`rgba(${RGB.text},0.82)`,
+              borderRadius:r(12), padding:'16px', fontSize:'12.5px', color:`rgba(${RGB.text},0.82)`,
               lineHeight:'1.78', whiteSpace:'pre-wrap', maxHeight:'260px', overflowY:'auto',
-              fontFamily:'system-ui,sans-serif', marginBottom:'20px' }}>
+              fontFamily:UI.fontText, marginBottom:'20px' }}>
               {displayText || <span style={{opacity:0.3}}>Analyse en cours…</span>}
             </div>
 
@@ -1432,7 +1441,7 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
                     const selected = parsedAgents.includes(step.id)
                     return (
                       <div key={step.id} style={{
-                        padding:'7px 14px', borderRadius:'20px', fontSize:'12px', fontWeight:'700',
+                        padding:'7px 14px', borderRadius:r(20), fontSize:'12px', fontWeight:'700',
                         background: selected ? `${step.color}28` : `rgba(${RGB.text},0.04)`,
                         border:`1px solid ${selected ? step.color+'77' : `rgba(${RGB.text},0.1)`}`,
                         color: selected ? B.white : `rgba(${RGB.text},0.25)`,
@@ -1448,7 +1457,7 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
 
                 {rationale && (
                   <div style={{ padding:'10px 14px', background:`${B.gold}0a`, border:`1px solid ${B.gold}22`,
-                    borderRadius:'10px', fontSize:'12px', color:`rgba(${RGB.text},0.6)`, marginBottom:'20px', lineHeight:'1.6' }}>
+                    borderRadius:r(10), fontSize:'12px', color:`rgba(${RGB.text},0.6)`, marginBottom:'20px', lineHeight:'1.6' }}>
                     💡 {rationale}
                   </div>
                 )}
@@ -1456,8 +1465,8 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
                 <button onClick={handleLaunch} style={{
                   width:'100%', padding:'15px',
                   background:`linear-gradient(135deg,${B.magenta},${B.violetDeep})`,
-                  border:`1px solid ${B.magenta}88`, borderRadius:'12px',
-                  color:B.white, fontSize:'14px', fontWeight:'800', cursor:'pointer',
+                  border:`1px solid ${B.magenta}88`, borderRadius:r(12),
+                  color:B.onFill, fontSize:'14px', fontWeight:'800', cursor:'pointer',
                   boxShadow:`0 4px 20px ${B.magenta}33`,
                 }}>
                   🚀 Lancer ces {parsedAgents.length} agent{parsedAgents.length > 1 ? 's' : ''} →
@@ -1467,7 +1476,7 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
 
             <button onClick={() => { setResponse(''); setParsedAgents(null); setRationale('') }}
               style={{ width:'100%', padding:'10px', marginTop:'10px',
-                background:'transparent', border:`1px solid rgba(${RGB.text},0.1)`, borderRadius:'10px',
+                background:'transparent', border:`1px solid rgba(${RGB.text},0.1)`, borderRadius:r(10),
                 color:`rgba(${RGB.text},0.35)`, fontSize:'12px', cursor:'pointer' }}>
               ← Modifier le brief
             </button>
@@ -1795,7 +1804,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
       display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}>
       <div style={{
         background:`linear-gradient(160deg,${C.bgAlt} 0%,${C.bg} 60%)`,
-        border:`1px solid ${B.gold}44`, borderRadius:'20px',
+        border:`1px solid ${B.gold}44`, borderRadius:r(20),
         width:'100%', maxWidth: phase === 'form' ? '640px' : '1060px',
         maxHeight:'92vh', overflow:'hidden', display:'flex', flexDirection:'column',
         boxShadow:`0 0 100px ${B.magenta}12`, transition:'max-width 0.4s ease',
@@ -1805,7 +1814,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
           <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
             <Eye size={26}/>
             <div>
-              <div style={{ fontFamily:'Georgia,serif', fontSize:'17px', fontWeight:'900', color:B.white }}>
+              <div style={{ fontFamily:UI.fontTitle, fontSize:'17px', fontWeight:'900', color:B.white }}>
                 {phase === 'form' && 'Campagne Complète'}
                 {phase === 'running' && `En cours — ${brief.client || ''}`}
                 {phase === 'done' && `✓ Terminé — ${brief.client || ''}`}
@@ -1819,7 +1828,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
           </div>
           {phase !== 'running' && (
             <button onClick={onClose} style={{ background:'transparent', border:`1px solid rgba(${RGB.text},0.15)`,
-              borderRadius:'8px', color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
+              borderRadius:r(8), color:`rgba(${RGB.text},0.5)`, width:'32px', height:'32px', cursor:'pointer', fontSize:'16px' }}>×</button>
           )}
         </div>
         <div style={{ height:'1px', background:`linear-gradient(90deg,transparent,${B.gold}66,transparent)`, margin:'16px 0 0' }}/>
@@ -1831,7 +1840,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
             <div style={{ flex:1, padding:'20px 24px 24px', overflowY:'auto' }}>
               {/* ── COMPOSITION DU PIPELINE ──────────────────────────── */}
               <div style={{ marginBottom:'20px', padding:'14px', background:B.surface,
-                border:`1px solid ${B.border}`, borderRadius:'12px' }}>
+                border:`1px solid ${B.border}`, borderRadius:r(12) }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'10px', flexWrap:'wrap' }}>
                   <span style={{ fontSize:'9px', letterSpacing:'0.16em', color:B.gold, fontWeight:'700' }}>
                     COMPOSITION DU PIPELINE
@@ -1857,7 +1866,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                         disabled={seule}
                         title={seule ? 'Au moins une agente doit rester' : (actif ? 'Retirer du pipeline' : 'Ajouter au pipeline')}
                         style={{
-                          padding:'5px 11px', borderRadius:'20px', fontSize:'10.5px', fontWeight:'700',
+                          padding:'5px 11px', borderRadius:r(20), fontSize:'10.5px', fontWeight:'700',
                           background: actif ? `${step.color}22` : 'transparent',
                           border:`1px solid ${actif ? step.color + '77' : `rgba(${RGB.text},0.12)`}`,
                           color: actif ? B.white : `rgba(${RGB.text},0.3)`,
@@ -1914,15 +1923,15 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                       placeholder={brief.client ? `Mémoriser pour ${brief.client}` : 'Nom du client…'}
                       style={{
                         flex:1, padding:'7px 11px', boxSizing:'border-box',
-                        background:'rgba(0,0,0,0.25)', border:`1px solid rgba(${RGB.text},0.1)`,
-                        borderRadius:'8px', color:`rgba(${RGB.text},0.85)`, fontSize:'11.5px', outline:'none',
+                        background:`rgba(${UI.shadeRGB},0.25)`, border:`1px solid rgba(${RGB.text},0.1)`,
+                        borderRadius:r(8), color:`rgba(${RGB.text},0.85)`, fontSize:'11.5px', outline:'none',
                       }}
                     />
                     <button
                       onClick={enregistrerPreset}
                       disabled={!(nomPreset || brief.client || '').trim()}
                       style={{
-                        padding:'7px 14px', borderRadius:'8px', fontSize:'11.5px', fontWeight:'600',
+                        padding:'7px 14px', borderRadius:r(8), fontSize:'11.5px', fontWeight:'600',
                         background: (nomPreset || brief.client) ? `${B.gold}18` : 'transparent',
                         border:`1px solid ${B.gold}33`,
                         color: (nomPreset || brief.client) ? B.goldLight : `rgba(${RGB.text},0.2)`,
@@ -1943,29 +1952,29 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
 
               <div style={{ marginBottom:'18px' }}>
                 <button onClick={() => setShowUrlFields(!showUrlFields)} style={{
-                  width:'100%', padding:'10px 14px', borderRadius:'10px', cursor:'pointer',
-                  background: showUrlFields ? 'rgba(13,148,136,0.12)' : 'rgba(13,148,136,0.06)',
-                  border:`1px solid ${showUrlFields ? '#0d948888' : '#0d948833'}`,
-                  color:'#5eead4', fontSize:'12px', fontWeight:'600', textAlign:'left',
+                  width:'100%', padding:'10px 14px', borderRadius:r(10), cursor:'pointer',
+                  background: showUrlFields ? `rgba(${UI.status.tealRGB},0.12)` : `rgba(${UI.status.tealRGB},0.06)`,
+                  border:`1px solid ${showUrlFields ? `${UI.status.teal}88` : `${UI.status.teal}33`}`,
+                  color:UI.status.tealLight, fontSize:'12px', fontWeight:'600', textAlign:'left',
                   display:'flex', alignItems:'center', justifyContent:'space-between',
                 }}>
                   <span>🔍 Analyse présence digitale existante (optionnel)</span>
                   <span style={{ fontSize:'10px', opacity:0.7 }}>{showUrlFields ? '▲ masquer' : '▼ ajouter des URLs'}</span>
                 </button>
                 {showUrlFields && (
-                  <div style={{ marginTop:'10px', padding:'16px', borderRadius:'12px',
-                    background:'rgba(13,148,136,0.07)', border:'1px solid #0d948833' }}>
-                    <p style={{ fontSize:'11px', color:'#5eead4', marginBottom:'14px', lineHeight:'1.6' }}>
+                  <div style={{ marginTop:'10px', padding:'16px', borderRadius:r(12),
+                    background:`rgba(${UI.status.tealRGB},0.07)`, border:`1px solid ${UI.status.teal}33` }}>
+                    <p style={{ fontSize:'11px', color:UI.status.tealLight, marginBottom:'14px', lineHeight:'1.6' }}>
                       🔍 <strong>Debelvoix</strong> analysera la présence digitale avant de lancer le pipeline.
                     </p>
                     {URL_FIELDS.map(f => (
                       <div key={f.key} style={{ marginBottom:'10px' }}>
-                        <label style={{ display:'block', fontSize:'10px', fontWeight:'700', color:'#5eead4',
+                        <label style={{ display:'block', fontSize:'10px', fontWeight:'700', color:UI.status.tealLight,
                           letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:'4px' }}>{f.label}</label>
                         <input type="text" value={brief[f.key]||''} onChange={e=>setBrief({...brief,[f.key]:e.target.value})}
                           placeholder={f.placeholder}
-                          style={{ width:'100%', padding:'9px 12px', borderRadius:'8px',
-                            background:'rgba(13,148,136,0.1)', border:'1px solid #0d948844',
+                          style={{ width:'100%', padding:'9px 12px', borderRadius:r(8),
+                            background:`rgba(${UI.status.tealRGB},0.1)`, border:`1px solid ${UI.status.teal}44`,
                             color:B.white, fontSize:'12px', outline:'none' }}/>
                       </div>
                     ))}
@@ -1977,7 +1986,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                 width:'100%', padding:'15px',
                 background: brief.client ? `linear-gradient(135deg,${B.magenta},${B.violetDeep})` : `rgba(${RGB.primary},0.15)`,
                 border:`1px solid ${brief.client ? B.magenta+'88' : `rgba(${RGB.text},0.08)`}`,
-                borderRadius:'12px', color:B.white, fontSize:'15px', fontWeight:'800',
+                borderRadius:r(12), color:B.onFill, fontSize:'15px', fontWeight:'800',
                 cursor: brief.client ? 'pointer' : 'not-allowed', opacity: brief.client ? 1 : 0.45,
               }}>
                 🚀 Lancer le Pipeline →
@@ -1996,20 +2005,20 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                 {/* Debelvoix pre-step row */}
                 {(hasUrls && preStepStatus !== 'idle') && (
                   <div onClick={() => preStepStatus === 'done' && setPreStepExpanded(!preStepExpanded)}
-                    style={{ padding:'10px 11px', borderRadius:'10px', marginBottom:'2px',
-                      background: preStepStatus === 'active' ? 'rgba(13,148,136,0.18)' : preStepStatus === 'done' ? 'rgba(13,148,136,0.1)' : 'transparent',
-                      border:`1px solid ${preStepStatus === 'active' ? '#0d948866' : preStepStatus === 'done' ? '#0d948833' : `rgba(${RGB.text},0.05)`}`,
+                    style={{ padding:'10px 11px', borderRadius:r(10), marginBottom:'2px',
+                      background: preStepStatus === 'active' ? `rgba(${UI.status.tealRGB},0.18)` : preStepStatus === 'done' ? `rgba(${UI.status.tealRGB},0.1)` : 'transparent',
+                      border:`1px solid ${preStepStatus === 'active' ? `${UI.status.teal}66` : preStepStatus === 'done' ? `${UI.status.teal}33` : `rgba(${RGB.text},0.05)`}`,
                       cursor: preStepStatus === 'done' ? 'pointer' : 'default',
                     }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'8px' }}>
                       <div style={{ width:'28px', height:'28px', borderRadius:'50%', display:'flex', alignItems:'center',
-                        justifyContent:'center', fontSize:'13px', background:'rgba(13,148,136,0.2)',
-                        border:'1.5px solid #0d948866', flexShrink:0 }}>🔍</div>
+                        justifyContent:'center', fontSize:'13px', background:`rgba(${UI.status.tealRGB},0.2)`,
+                        border:`1.5px solid ${UI.status.teal}66`, flexShrink:0 }}>🔍</div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontSize:'11px', fontWeight:'700', color:B.white }}>Debelvoix</div>
-                        <div style={{ fontSize:'8px', color:'#0d9488', opacity:0.8 }}>brand analysis</div>
+                        <div style={{ fontSize:'8px', color:UI.status.teal, opacity:0.8 }}>brand analysis</div>
                       </div>
-                      <div style={{ fontSize:'11px', flexShrink:0, color: preStepStatus === 'done' ? '#4ade80' : preStepStatus === 'error' ? '#f87171' : '#0d9488' }}>
+                      <div style={{ fontSize:'11px', flexShrink:0, color: preStepStatus === 'done' ? UI.status.success : preStepStatus === 'error' ? UI.status.dangerSoft : UI.status.teal }}>
                         {preStepStatus === 'done' ? '✓' : preStepStatus === 'error' ? '✕' : <span style={{ animation:'bpulse 1s infinite', display:'inline-block' }}>●</span>}
                       </div>
                     </div>
@@ -2025,7 +2034,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                   return (
                     <div key={step.id}
                       onClick={() => isDone && setExpandedStep(expandedStep === step.id ? null : step.id)}
-                      style={{ padding:'10px 11px', borderRadius:'10px',
+                      style={{ padding:'10px 11px', borderRadius:r(10),
                         background: isActive ? `${step.color}22` : isDone ? `${step.color}10` : 'transparent',
                         border:`1px solid ${isActive ? step.color+'66' : isDone ? step.color+'28' : `rgba(${RGB.text},0.05)`}`,
                         cursor: isDone ? 'pointer' : 'default', transition:'all 0.2s',
@@ -2039,7 +2048,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                           <div style={{ fontSize:'12px', fontWeight:'700', color: isPending ? `rgba(${RGB.text},0.25)` : B.white, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{step.prenom}</div>
                           <div style={{ fontSize:'8px', color:step.color, opacity: isPending ? 0.3 : 0.8, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{step.folder}</div>
                         </div>
-                        <div style={{ fontSize:'11px', flexShrink:0, color: isDone ? '#4ade80' : isError ? '#f87171' : isActive ? step.color : `rgba(${RGB.text},0.15)` }}>
+                        <div style={{ fontSize:'11px', flexShrink:0, color: isDone ? UI.status.success : isError ? UI.status.dangerSoft : isActive ? step.color : `rgba(${RGB.text},0.15)` }}>
                           {isDone ? '✓' : isError ? '✕' : isActive ? <span style={{ animation:'bpulse 1s infinite', display:'inline-block' }}>●</span> : '○'}
                         </div>
                       </div>
@@ -2055,7 +2064,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                     setExpandedStep(null); setCurrentActiveAgent(null); setError('')
                     allOutputsRef.current = {}
                   }} style={{ marginTop:'10px', padding:'9px 11px', background:'transparent',
-                    border:`1px solid ${B.border}`, borderRadius:'10px',
+                    border:`1px solid ${B.border}`, borderRadius:r(10),
                     color:`rgba(${RGB.text},0.35)`, fontSize:'11px', cursor:'pointer' }}>
                     ← Nouvelle campagne
                   </button>
@@ -2070,20 +2079,20 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                   <div>
                     <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'14px' }}>
                       <div style={{ width:'38px', height:'38px', borderRadius:'50%', display:'flex', alignItems:'center',
-                        justifyContent:'center', fontSize:'18px', background:'rgba(13,148,136,0.2)',
-                        border:'2px solid #0d948888', flexShrink:0 }}>🔍</div>
+                        justifyContent:'center', fontSize:'18px', background:`rgba(${UI.status.tealRGB},0.2)`,
+                        border:`2px solid ${UI.status.teal}88`, flexShrink:0 }}>🔍</div>
                       <div style={{ flex:1 }}>
                         <div style={{ fontSize:'14px', fontWeight:'700', color:B.white }}>Debelvoix analyse la présence digitale…</div>
-                        <div style={{ fontSize:'10px', color:'#0d9488' }}>brand voice analysis</div>
+                        <div style={{ fontSize:'10px', color:UI.status.teal }}>brand voice analysis</div>
                       </div>
                       <div style={{ width:'18px', height:'18px', borderRadius:'50%', flexShrink:0,
-                        border:'2px solid #0d948822', borderTop:'2px solid #0d9488',
+                        border:`2px solid ${UI.status.teal}22`, borderTop:`2px solid ${UI.status.teal}`,
                         animation:'spin 0.8s linear infinite' }}/>
                     </div>
-                    <div style={{ background:`rgba(${RGB.bg},0.5)`, border:'1px solid #0d948833',
-                      borderRadius:'12px', padding:'16px', fontSize:'12.5px',
+                    <div style={{ background:`rgba(${RGB.bg},0.5)`, border:`1px solid ${UI.status.teal}33`,
+                      borderRadius:r(12), padding:'16px', fontSize:'12.5px',
                       color:`rgba(${RGB.text},0.82)`, lineHeight:'1.78', whiteSpace:'pre-wrap',
-                      fontFamily:'system-ui,sans-serif', minHeight:'140px' }} ref={preStepRef}>
+                      fontFamily:UI.fontText, minHeight:'140px' }} ref={preStepRef}>
                       {preStepText || <span style={{opacity:0.25}}>Initialisation…</span>}
                     </div>
                   </div>
@@ -2104,9 +2113,9 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                         animation:'spin 0.8s linear infinite' }}/>
                     </div>
                     <div style={{ background:`rgba(${RGB.bg},0.5)`, border:`1px solid ${activeStepInfo.color}33`,
-                      borderRadius:'12px', padding:'16px', fontSize:'12.5px',
+                      borderRadius:r(12), padding:'16px', fontSize:'12.5px',
                       color:`rgba(${RGB.text},0.82)`, lineHeight:'1.78', whiteSpace:'pre-wrap',
-                      fontFamily:'system-ui,sans-serif', minHeight:'180px' }}>
+                      fontFamily:UI.fontText, minHeight:'180px' }}>
                       {currentStreamText || <span style={{opacity:0.25}}>Initialisation…</span>}
                     </div>
                   </div>
@@ -2115,37 +2124,37 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                 {phase === 'done' && (
                   <>
                     {error && (
-                      <div style={{ color:'#ff6b6b', fontSize:'12px', padding:'10px 14px',
-                        background:'rgba(255,107,107,0.06)', borderRadius:'8px', border:'1px solid rgba(255,107,107,0.18)' }}>
+                      <div style={{ color:UI.status.danger, fontSize:'12px', padding:'10px 14px',
+                        background:'rgba(255,107,107,0.06)', borderRadius:r(8), border:'1px solid rgba(255,107,107,0.18)' }}>
                         ⚠ {error}
                       </div>
                     )}
 
                     {preStepStatus === 'done' && preStepOutput && (
-                      <div style={{ border:'1px solid #0d948833', borderRadius:'12px', overflow:'hidden' }}>
+                      <div style={{ border:`1px solid ${UI.status.teal}33`, borderRadius:r(12), overflow:'hidden' }}>
                         <div onClick={() => setPreStepExpanded(!preStepExpanded)}
-                          style={{ padding:'12px 16px', display:'flex', alignItems:'center', gap:'10px', cursor:'pointer', background:'rgba(13,148,136,0.08)' }}>
+                          style={{ padding:'12px 16px', display:'flex', alignItems:'center', gap:'10px', cursor:'pointer', background:`rgba(${UI.status.tealRGB},0.08)` }}>
                           <div style={{ width:'30px', height:'30px', borderRadius:'50%', display:'flex', alignItems:'center',
-                            justifyContent:'center', fontSize:'14px', background:'rgba(13,148,136,0.2)',
-                            border:'1.5px solid #0d948855', flexShrink:0 }}>🔍</div>
+                            justifyContent:'center', fontSize:'14px', background:`rgba(${UI.status.tealRGB},0.2)`,
+                            border:`1.5px solid ${UI.status.teal}55`, flexShrink:0 }}>🔍</div>
                           <div style={{ flex:1 }}>
                             <span style={{ fontSize:'13px', fontWeight:'700', color:B.white }}>Debelvoix</span>
-                            <span style={{ fontSize:'10px', color:'#0d9488', marginLeft:'8px' }}>brand analysis</span>
+                            <span style={{ fontSize:'10px', color:UI.status.teal, marginLeft:'8px' }}>brand analysis</span>
                           </div>
-                          <span style={{ fontSize:'9px', color:'#0d9488', opacity:0.7 }}>✓ analyse complète</span>
+                          <span style={{ fontSize:'9px', color:UI.status.teal, opacity:0.7 }}>✓ analyse complète</span>
                           <span style={{ fontSize:'11px', color:`rgba(${RGB.text},0.25)`, marginLeft:'6px' }}>{preStepExpanded ? '▲' : '▼'}</span>
                         </div>
                         {preStepExpanded && (
                           <div style={{ padding:'0 16px 14px' }}>
-                            <div style={{ background:`rgba(${RGB.bg},0.45)`, borderRadius:'10px', padding:'14px',
+                            <div style={{ background:`rgba(${RGB.bg},0.45)`, borderRadius:r(10), padding:'14px',
                               fontSize:'12px', color:`rgba(${RGB.text},0.8)`, lineHeight:'1.78',
-                              whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:'system-ui,sans-serif' }}>
+                              whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:UI.fontText }}>
                               {preStepOutput}
                             </div>
                             <button onClick={async () => { const ok = await copierTexte(preStepOutput); setCopied(ok ? 'debelvoix' : 'echec'); setTimeout(()=>setCopied(null),2200) }}
-                              style={{ padding:'7px 14px', background: copied==='debelvoix' ? 'rgba(13,148,136,0.18)' : `rgba(${RGB.primary},0.2)`,
-                                border:`1px solid ${copied==='debelvoix' ? '#0d948877' : '#0d948844'}`, borderRadius:'8px',
-                                color: copied==='debelvoix' ? '#5eead4' : B.white, fontSize:'11px', cursor:'pointer' }}>
+                              style={{ padding:'7px 14px', background: copied==='debelvoix' ? `rgba(${UI.status.tealRGB},0.18)` : `rgba(${RGB.primary},0.2)`,
+                                border:`1px solid ${copied==='debelvoix' ? `${UI.status.teal}77` : `${UI.status.teal}44`}`, borderRadius:r(8),
+                                color: copied==='debelvoix' ? UI.status.tealLight : B.white, fontSize:'11px', cursor:'pointer' }}>
                               {copied === 'echec' ? '✕ Refusé' : copied==='debelvoix' ? '✓ Copié' : '📋 Copier'}
                             </button>
                           </div>
@@ -2158,7 +2167,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                       const isOpen = expandedStep === step.id
                       const wordCount = s.output ? s.output.trim().split(/\s+/).length : 0
                       return (
-                        <div key={step.id} style={{ border:`1px solid ${step.color}33`, borderRadius:'12px', overflow:'hidden' }}>
+                        <div key={step.id} style={{ border:`1px solid ${step.color}33`, borderRadius:r(12), overflow:'hidden' }}>
                           <div onClick={() => setExpandedStep(isOpen ? null : step.id)}
                             style={{ padding:'12px 16px', display:'flex', alignItems:'center', gap:'10px', cursor:'pointer', background:`${step.color}0d` }}>
                             <img src={getAvatarPath(step.id)} alt={step.prenom}
@@ -2172,14 +2181,14 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                           </div>
                           {isOpen && (
                             <div style={{ padding:'0 16px 14px' }}>
-                              <div style={{ background:`rgba(${RGB.bg},0.45)`, borderRadius:'10px', padding:'14px',
+                              <div style={{ background:`rgba(${RGB.bg},0.45)`, borderRadius:r(10), padding:'14px',
                                 fontSize:'12px', color:`rgba(${RGB.text},0.8)`, lineHeight:'1.78',
-                                whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:'system-ui,sans-serif' }}>
+                                whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:UI.fontText }}>
                                 {s.output}
                               </div>
                               <button onClick={async () => { const ok = await copierTexte(s.output); setCopied(ok ? step.id : 'echec'); setTimeout(()=>setCopied(null),2200) }}
                                 style={{ padding:'7px 14px', background: copied===step.id ? `${step.color}18` : `rgba(${RGB.primary},0.2)`,
-                                  border:`1px solid ${step.color}44`, borderRadius:'8px',
+                                  border:`1px solid ${step.color}44`, borderRadius:r(8),
                                   color: copied===step.id ? step.color : B.white, fontSize:'11px', cursor:'pointer' }}>
                                 {copied === 'echec' ? '✕ Refusé' : copied===step.id ? '✓ Copié' : '📋 Copier'}
                               </button>
@@ -2202,14 +2211,14 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                     })}
 
                     {allEffectiveDone && (
-                      <div style={{ textAlign:'center', padding:'18px', background:`${B.gold}07`, border:`1px solid ${B.gold}28`, borderRadius:'12px' }}>
+                      <div style={{ textAlign:'center', padding:'18px', background:`${B.gold}07`, border:`1px solid ${B.gold}28`, borderRadius:r(12) }}>
                         <div style={{ fontSize:'22px', marginBottom:'6px' }}>✦</div>
                         <div style={{ fontSize:'13px', fontWeight:'700', color:B.goldLight }}>Pipeline complet · Sauvegardé dans l'historique</div>
                         <div style={{ fontSize:'11px', color:`rgba(${RGB.text},0.4)`, marginTop:'4px', marginBottom:'14px' }}>
                           Clique sur chaque agente pour lire et copier son output
                         </div>
                         {copiedAll === 'echec' && (
-                          <div style={{ margin:'0 0 12px', padding:'10px 14px', borderRadius:'8px',
+                          <div style={{ margin:'0 0 12px', padding:'10px 14px', borderRadius:r(8),
                             background:'rgba(255,107,107,0.08)', border:'1px solid rgba(255,107,107,0.25)',
                             fontSize:'11.5px', color:'rgba(255,107,107,0.85)', lineHeight:'1.6' }}>
                             Ton navigateur a refusé l'accès au presse-papiers. Utilise
@@ -2219,13 +2228,13 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                         <div style={{ display:'flex', gap:'10px', justifyContent:'center', flexWrap:'wrap' }}>
                           <button onClick={handleDownload} style={{ padding:'10px 24px',
                             background:`linear-gradient(135deg,${B.gold}cc,${B.goldLight}88)`,
-                            border:`1px solid ${B.gold}88`, borderRadius:'10px',
-                            color:B.black, fontSize:'13px', fontWeight:'800', cursor:'pointer' }}>
+                            border:`1px solid ${B.gold}88`, borderRadius:r(10),
+                            color:B.onGold, fontSize:'13px', fontWeight:'800', cursor:'pointer' }}>
                             ⬇ Télécharger (.md)
                           </button>
                           <button onClick={handleCopyAll} style={{ padding:'10px 24px',
                             background: copiedAll ? `${B.gold}18` : `rgba(${RGB.primary},0.3)`,
-                            border:`1px solid ${copiedAll ? B.gold : B.border}`, borderRadius:'10px',
+                            border:`1px solid ${copiedAll ? B.gold : B.border}`, borderRadius:r(10),
                             color: copiedAll ? B.goldLight : B.white, fontSize:'13px', fontWeight:'700', cursor:'pointer' }}>
                             {copiedAll === 'echec' ? '✕ Copie refusée' : copiedAll === 'vide' ? '✕ Rien à copier' : copiedAll ? '✓ Copié !' : '📋 Copier tout'}
                           </button>
@@ -2250,9 +2259,9 @@ function AgentCard({ agent, onActivate }) {
   return (
     <div onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
       style={{ background: hovered ? `linear-gradient(135deg,${agent.color}20,rgba(${RGB.primary},0.15))` : B.surface,
-        border:`1px solid ${hovered ? agent.color+'66' : B.border}`, borderRadius:'16px', padding:'20px',
+        border:`1px solid ${hovered ? agent.color+'66' : B.border}`, borderRadius:r(16), padding:'20px',
         cursor:'default', transition:'all 0.25s', position:'relative', overflow:'hidden',
-        boxShadow: hovered ? `0 8px 28px ${agent.color}20` : 'none', display:'flex', flexDirection:'column' }}>
+        boxShadow: hovered ? `0 8px 28px ${agent.color}20` : UI.cardShadow, display:'flex', flexDirection:'column' }}>
       {hovered && <div style={{ position:'absolute', top:0, left:'15%', right:'15%', height:'1px',
         background:`linear-gradient(90deg,transparent,${B.gold},transparent)` }}/>}
       <div style={{ display:'flex', alignItems:'center', gap:'14px', marginBottom:'12px' }}>
@@ -2265,10 +2274,10 @@ function AgentCard({ agent, onActivate }) {
             justifyContent:'center', fontSize:'10px' }}>{agent.emoji}</div>
         </div>
         <div style={{ flex:1 }}>
-          <div style={{ fontFamily:'Georgia,serif', fontSize:'17px', fontWeight:'900', color:B.white }}>{agent.prenom}</div>
+          <div style={{ fontFamily:UI.fontTitle, fontSize:'17px', fontWeight:'900', color:B.white }}>{agent.prenom}</div>
           <div style={{ fontSize:'10px', color:agent.color, fontWeight:'600', letterSpacing:'0.1em', margin:'1px 0' }}>{agent.title}</div>
           <div style={{ display:'inline-block', padding:'1px 7px', background:`${agent.color}18`,
-            border:`1px solid ${agent.color}30`, borderRadius:'10px', fontSize:'8px', color:agent.accent, fontWeight:'600' }}>{agent.model}</div>
+            border:`1px solid ${agent.color}30`, borderRadius:r(10), fontSize:'8px', color:agent.accent, fontWeight:'600' }}>{agent.model}</div>
         </div>
       </div>
       <p style={{ fontSize:'11.5px', color:`rgba(${RGB.text},0.5)`, lineHeight:'1.65', margin:'0 0 14px', flex:1 }}>
@@ -2277,8 +2286,8 @@ function AgentCard({ agent, onActivate }) {
       <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end' }}>
         <button onClick={()=>onActivate(agent)} style={{ padding:'8px 20px',
           background:`linear-gradient(135deg,${agent.color}cc,${B.violetDeep}cc)`,
-          border:`1px solid ${agent.color}88`, borderRadius:'20px',
-          color:B.white, fontSize:'12px', fontWeight:'700', cursor:'pointer',
+          border:`1px solid ${agent.color}88`, borderRadius:r(20),
+          color:B.onFill, fontSize:'12px', fontWeight:'700', cursor:'pointer',
           boxShadow: hovered ? `0 4px 14px ${agent.color}44` : 'none', transition:'all 0.2s' }}>
           Activer →
         </button>
@@ -2294,16 +2303,16 @@ function SupportCard({ agent, onActivate }) {
   return (
     <div onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
       style={{ background: hovered ? `${agent.color}12` : B.surface,
-        border:`1px solid ${hovered ? agent.color+'55' : B.border}`, borderRadius:'14px', padding:'18px',
+        border:`1px solid ${hovered ? agent.color+'55' : B.border}`, borderRadius:r(14), padding:'18px',
         cursor:'default', transition:'all 0.22s', display:'flex', flexDirection:'column',
-        boxShadow: hovered ? `0 6px 20px ${agent.color}18` : 'none' }}>
+        boxShadow: hovered ? `0 6px 20px ${agent.color}18` : UI.cardShadow }}>
       <div style={{ display:'flex', alignItems:'center', gap:'12px', marginBottom:'10px' }}>
         <div style={{ width:'46px', height:'46px', borderRadius:'50%', display:'flex', alignItems:'center',
           justifyContent:'center', fontSize:'20px', background:`${agent.color}15`, border:`1.5px solid ${agent.color}44`, flexShrink:0 }}>
           {agent.emoji}
         </div>
         <div>
-          <div style={{ fontFamily:'Georgia,serif', fontSize:'15px', fontWeight:'800', color:B.white }}>{agent.name}</div>
+          <div style={{ fontFamily:UI.fontTitle, fontSize:'15px', fontWeight:'800', color:B.white }}>{agent.name}</div>
           <div style={{ fontSize:'9px', color:agent.color, fontWeight:'600', letterSpacing:'0.1em' }}>AGENT SUPPORT</div>
         </div>
       </div>
@@ -2313,7 +2322,7 @@ function SupportCard({ agent, onActivate }) {
       <div style={{ display:'flex', justifyContent:'flex-end' }}>
         <button onClick={()=>onActivate(agent)} style={{ padding:'6px 16px',
           background:`${agent.color}cc`, border:`1px solid ${agent.color}88`,
-          borderRadius:'16px', color:B.white, fontSize:'11px', fontWeight:'700', cursor:'pointer' }}>
+          borderRadius:r(16), color:B.onFill, fontSize:'11px', fontWeight:'700', cursor:'pointer' }}>
           Activer →
         </button>
       </div>
@@ -2361,7 +2370,7 @@ export default function BBoldCore() {
 
   return (
     <div style={{ minHeight:'100vh', background:`linear-gradient(160deg,${C.bgAlt} 0%,${C.bg} 55%,${C.bgDeep} 100%)`,
-      color:B.white, fontFamily:'system-ui,sans-serif' }}>
+      color:B.white, fontFamily:UI.fontText }}>
       {/* Remise à zéro globale, SAUF dans le studio de Zara (.zara-studio).
           Le studio a sa propre feuille Tailwind, rangée en couches CSS. Or une règle hors couche
           l'emporte sur toutes les couches : un « * » nu remettait à zéro chaque padding et chaque
@@ -2416,7 +2425,7 @@ export default function BBoldCore() {
         <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
           <Eye size={36}/>
           <div>
-            <div style={{ fontSize:'18px', fontWeight:'900', fontFamily:'Georgia,serif',
+            <div style={{ fontSize:'18px', fontWeight:'900', fontFamily:UI.fontTitle,
               background:`linear-gradient(90deg,${B.white},${B.lilas})`,
               WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>
               {T.name} <span style={{ fontWeight:'300', fontSize:'14px', WebkitTextFillColor:B.gold }}>{T.product}</span>
@@ -2430,7 +2439,7 @@ export default function BBoldCore() {
               padding:'7px 16px',
               background: tab===t.id ? `linear-gradient(135deg,${B.magenta}22,${B.violetDeep}22)` : 'transparent',
               border:`1px solid ${tab===t.id ? B.gold+'55' : 'transparent'}`,
-              borderRadius:'8px', color: tab===t.id ? B.goldLight : `rgba(${RGB.text},0.4)`,
+              borderRadius:r(8), color: tab===t.id ? B.goldLight : `rgba(${RGB.text},0.4)`,
               fontSize:'12px', fontWeight:'600', cursor:'pointer' }}>
               {t.label}
             </button>
@@ -2447,15 +2456,15 @@ export default function BBoldCore() {
 
             {/* Orchestrateur banner */}
             <div style={{ background:`linear-gradient(135deg,rgba(${RGB.accent},0.1),rgba(${RGB.primary},0.18))`,
-              border:`1px solid ${B.gold}55`, borderRadius:'18px', padding:'22px 28px', marginBottom:'24px',
+              border:`1px solid ${B.gold}55`, borderRadius:r(18), padding:'22px 28px', marginBottom:'24px',
               display:'flex', alignItems:'center', justifyContent:'space-between', gap:'20px', flexWrap:'wrap' }}>
               <div style={{ display:'flex', alignItems:'center', gap:'20px', flex:1, minWidth:'220px' }}>
-                <Eye size={44}/>
+                <OrchAvatar size={44}/>
                 <div>
                   <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'6px', flexWrap:'wrap' }}>
-                    <span style={{ fontFamily:'Georgia,serif', fontSize:'20px', fontWeight:'900', color:B.white }}>{T.orchestrator}</span>
+                    <span style={{ fontFamily:UI.fontTitle, fontSize:'20px', fontWeight:'900', color:B.white }}>{T.orchestrator}</span>
                     <span style={{ padding:'2px 9px', background:`${B.gold}18`, border:`1px solid ${B.gold}50`,
-                      borderRadius:'20px', fontSize:'9px', color:B.goldLight, fontWeight:'600', letterSpacing:'0.12em' }}>
+                      borderRadius:r(20), fontSize:'9px', color:B.goldLight, fontWeight:'600', letterSpacing:'0.12em' }}>
                       CLAUDE OPUS
                     </span>
                     <div style={{ display:'flex', alignItems:'center', gap:'5px' }}>
@@ -2472,8 +2481,8 @@ export default function BBoldCore() {
               <button onClick={() => setShowOrchestrator(true)} style={{
                 padding:'12px 28px', flexShrink:0,
                 background:`linear-gradient(135deg,${B.gold}cc,${B.goldLight}88)`,
-                border:`1px solid ${B.gold}88`, borderRadius:'12px',
-                color:B.black, fontSize:'13px', fontWeight:'800', cursor:'pointer',
+                border:`1px solid ${B.gold}88`, borderRadius:r(12),
+                color:B.onGold, fontSize:'13px', fontWeight:'800', cursor:'pointer',
                 boxShadow:`0 4px 20px ${B.gold}33`,
               }}>
                 Confier un projet →
@@ -2490,14 +2499,14 @@ export default function BBoldCore() {
             </div>
 
             <div style={{ background:`linear-gradient(135deg,rgba(${RGB.secondary},0.12),rgba(${RGB.primary},0.18))`,
-              border:`1px solid ${B.magenta}44`, borderRadius:'18px', padding:'22px 28px', marginBottom:'28px',
+              border:`1px solid ${B.magenta}44`, borderRadius:r(18), padding:'22px 28px', marginBottom:'28px',
               display:'flex', alignItems:'center', justifyContent:'space-between', gap:'20px', flexWrap:'wrap' }}>
               <div>
                 <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'6px' }}>
                   <span style={{ fontSize:'20px' }}>🚀</span>
-                  <span style={{ fontFamily:'Georgia,serif', fontSize:'17px', fontWeight:'800', color:B.white }}>Campagne Complète</span>
+                  <span style={{ fontFamily:UI.fontTitle, fontSize:'17px', fontWeight:'800', color:B.white }}>Campagne Complète</span>
                   <span style={{ padding:'2px 8px', background:`${B.magenta}18`, border:`1px solid ${B.magenta}44`,
-                    borderRadius:'20px', fontSize:'8px', color:B.lilas, fontWeight:'600' }}>PIPELINE 5 AGENTS</span>
+                    borderRadius:r(20), fontSize:'8px', color:B.lilas, fontWeight:'600' }}>PIPELINE 5 AGENTS</span>
                 </div>
                 <p style={{ fontSize:'12px', color:`rgba(${RGB.text},0.5)`, margin:0 }}>
                   Un brief → 5 agents en séquence → 5 livrables · Analyse brand voice optionnelle via Debelvoix
@@ -2506,8 +2515,8 @@ export default function BBoldCore() {
               <button onClick={() => { setCampaignInitialBrief(null); setCampaignSelectedAgents(null); setShowCampaign(true) }} style={{
                 padding:'12px 28px', flexShrink:0,
                 background:`linear-gradient(135deg,${B.magenta},${B.violetDeep})`,
-                border:`1px solid ${B.magenta}88`, borderRadius:'12px',
-                color:B.white, fontSize:'13px', fontWeight:'800', cursor:'pointer',
+                border:`1px solid ${B.magenta}88`, borderRadius:r(12),
+                color:B.onFill, fontSize:'13px', fontWeight:'800', cursor:'pointer',
                 boxShadow:`0 4px 20px ${B.magenta}33`,
               }}>
                 Lancer →
@@ -2530,7 +2539,7 @@ export default function BBoldCore() {
           <div style={{ animation:'bfadein 0.35s ease' }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'24px' }}>
               <div>
-                <h2 style={{ fontFamily:'Georgia,serif', fontSize:'22px', fontWeight:'900', color:B.white, marginBottom:'4px' }}>
+                <h2 style={{ fontFamily:UI.fontTitle, fontSize:'22px', fontWeight:'900', color:B.white, marginBottom:'4px' }}>
                   Historique
                 </h2>
                 <p style={{ fontSize:'12px', color:`rgba(${RGB.text},0.4)` }}>
@@ -2543,7 +2552,7 @@ export default function BBoldCore() {
               {historyItems.length > 0 && (
                 <button onClick={() => { localStorage.removeItem(HISTORY_KEY); setHistoryItems([]) }}
                   style={{ padding:'7px 14px', background:'rgba(255,107,107,0.08)',
-                    border:'1px solid rgba(255,107,107,0.22)', borderRadius:'8px',
+                    border:'1px solid rgba(255,107,107,0.22)', borderRadius:r(8),
                     color:'rgba(255,107,107,0.7)', fontSize:'11px', cursor:'pointer' }}>
                   Tout effacer
                 </button>
@@ -2558,28 +2567,28 @@ export default function BBoldCore() {
             <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
               {historyItems.map(item => (
                 <div key={item.id} style={{ background:B.surface, border:`1px solid ${B.border}`,
-                  borderRadius:'14px', padding:'16px 20px', display:'flex', alignItems:'center', gap:'16px', flexWrap:'wrap' }}>
+                  borderRadius:r(14), padding:'16px 20px', display:'flex', alignItems:'center', gap:'16px', flexWrap:'wrap' }}>
                   <div style={{ flex:1, minWidth:'200px' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'3px', flexWrap:'wrap' }}>
-                      <span style={{ fontFamily:'Georgia,serif', fontSize:'16px', fontWeight:'800', color:B.white }}>
+                      <span style={{ fontFamily:UI.fontTitle, fontSize:'16px', fontWeight:'800', color:B.white }}>
                         {item.type === 'agent'
                           ? `${item.agentEmoji || '✦'} ${item.agentName || item.titre}`
                           : (item.client || 'Campagne')}
                       </span>
                       {item.type === 'agent' && (
-                        <span style={{ padding:'2px 8px', borderRadius:'20px', fontSize:'9px', fontWeight:'700',
+                        <span style={{ padding:'2px 8px', borderRadius:r(20), fontSize:'9px', fontWeight:'700',
                           background:`${B.violetDeep}33`, border:`1px solid ${B.violetDeep}66`, color:`rgba(${RGB.text},0.7)` }}>
                           AGENT SEUL
                         </span>
                       )}
                       {item.partiel && (
-                        <span style={{ padding:'2px 8px', borderRadius:'20px', fontSize:'9px', fontWeight:'700',
+                        <span style={{ padding:'2px 8px', borderRadius:r(20), fontSize:'9px', fontWeight:'700',
                           background:'rgba(255,107,107,0.12)', border:'1px solid rgba(255,107,107,0.3)', color:'rgba(255,107,107,0.8)' }}>
                           PARTIELLE
                         </span>
                       )}
                       {item.retouches?.length > 0 && (
-                        <span style={{ padding:'2px 8px', borderRadius:'20px', fontSize:'9px',
+                        <span style={{ padding:'2px 8px', borderRadius:r(20), fontSize:'9px',
                           background:`${B.gold}14`, border:`1px solid ${B.gold}33`, color:B.goldLight }}>
                           {item.retouches.length} retouche{item.retouches.length > 1 ? 's' : ''}
                         </span>
@@ -2614,12 +2623,12 @@ export default function BBoldCore() {
                     )}
                     <button onClick={() => item.type === 'agent' ? setViewingAgentEntry(item) : setViewingHistory(item)} style={{ padding:'7px 16px',
                       background:`linear-gradient(135deg,${B.magenta}cc,${B.violetDeep}cc)`,
-                      border:`1px solid ${B.magenta}66`, borderRadius:'8px',
-                      color:B.white, fontSize:'12px', fontWeight:'700', cursor:'pointer' }}>
+                      border:`1px solid ${B.magenta}66`, borderRadius:r(8),
+                      color:B.onFill, fontSize:'12px', fontWeight:'700', cursor:'pointer' }}>
                       Voir →
                     </button>
                     <button onClick={() => handleDeleteHistory(item.id)} style={{ padding:'7px 10px',
-                      background:'transparent', border:'1px solid rgba(255,107,107,0.2)', borderRadius:'8px',
+                      background:'transparent', border:'1px solid rgba(255,107,107,0.2)', borderRadius:r(8),
                       color:'rgba(255,107,107,0.5)', fontSize:'12px', cursor:'pointer' }}>
                       ✕
                     </button>
@@ -2633,8 +2642,8 @@ export default function BBoldCore() {
         {/* ── TAB : STACK ── */}
         {tab === 'stack' && (
           <div style={{ animation:'bfadein 0.35s ease' }}>
-            <h2 style={{ fontFamily:'Georgia,serif', fontSize:'26px', fontWeight:'900', margin:'0 0 8px', color:B.white }}>
-              Stack <code style={{ fontFamily:'monospace', fontSize:'18px', color:B.gold, background:`${B.gold}10`, padding:'2px 9px', borderRadius:'5px' }}>naïom-platform</code>
+            <h2 style={{ fontFamily:UI.fontTitle, fontSize:'26px', fontWeight:'900', margin:'0 0 8px', color:B.white }}>
+              Stack <code style={{ fontFamily:'monospace', fontSize:'18px', color:B.gold, background:`${B.gold}10`, padding:'2px 9px', borderRadius:r(5) }}>naïom-platform</code>
             </h2>
             <p style={{ fontSize:'13px', color:`rgba(${RGB.text},0.45)`, margin:'0 0 24px' }}>
               13 agents · 3 API routes · streaming NDJSON · pipeline orchestré · Debelvoix pre-step · historique localStorage
@@ -2649,7 +2658,7 @@ export default function BBoldCore() {
                 { n:'Agents support (×6)',        r:'Gmail · Fireflies · Content Vault · Debelvoix · Repurpose · Calendrier Éditorial' },
                 { n:'Historique localStorage',   r:'Sauvegarde auto après chaque pipeline · 20 campagnes max · viewer intégré · export .md' },
               ].map((s,i)=>(
-                <div key={i} style={{ background:B.surface, border:`1px solid ${B.border}`, borderRadius:'12px', padding:'16px 18px' }}>
+                <div key={i} style={{ background:B.surface, border:`1px solid ${B.border}`, borderRadius:r(12), padding:'16px 18px' }}>
                   <div style={{ fontSize:'13px', fontWeight:'700', color:B.goldLight, marginBottom:'5px' }}>{s.n}</div>
                   <div style={{ fontSize:'11.5px', color:`rgba(${RGB.text},0.42)`, lineHeight:'1.55' }}>{s.r}</div>
                 </div>

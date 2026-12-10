@@ -2,9 +2,9 @@
  * Éveil & Harmonie : « Le studio de la Fée », orchestré par Éliane.
  *
  * Couleurs de la marque : #FAF2EE (crème), #4F3E64 (prune), #1C7A3C (vert), #7D6306 (or).
- * - Les VISUELS du Studio utilisent ces couleurs exactes (fond crème, texte prune).
- * - L'INTERFACE est sombre (contrainte de l'app) : fond prune très foncé, texte crème,
- *   et un or éclairci, car #7D6306 sur fond sombre serait illisible.
+ * Interface CLAIRE, volontairement éloignée de B.BOLD : fond crème, texte prune,
+ * accents vert et or, police arrondie (Nunito), cartes blanches à ombre douce,
+ * arrondis plus généreux, portraits d'agentes propres à Éliane.
  *
  * Marché : vente en ligne, fuseau du Bénin. Pas de territoire : les fragments de
  * `market` portent le secteur (bien-être, soin de soi) et ses règles (aucune
@@ -26,16 +26,40 @@ const eveil = {
   // Emblème détouré (mains, colonne, étoile). Logo complet : /tenants/eveil/logo-complet.png
   logo: '/tenants/eveil/logo.png',
   colors: {
-    primary: '#4F3E64',     // prune (couleur de marque)
-    secondary: '#7a5f99',   // prune éclairci : halos et dégradés
-    accent: '#d1aa45',      // or de marque, éclairci pour rester lisible sur fond sombre
-    accentLight: '#ead08a', // or clair
-    soft: '#cdbde0',        // lilas tiré de la prune
-    softAlt: '#7fc795',     // vert de marque éclairci (accent des agents)
-    bg: '#120d18',          // fond principal : prune presque noire
-    bgAlt: '#1b1424',       // fond des panneaux
-    bgDeep: '#0e0a13',      // fond de dégradé
-    text: '#FAF2EE',        // crème de marque
+    primary: '#4F3E64',     // prune (couleur de marque) : texte fort, boutons secondaires
+    secondary: '#1C7A3C',   // vert de marque : halos et dégradés
+    accent: '#7D6306',      // or de marque : boutons, titres, bordures actives (5,2:1 sur crème)
+    accentLight: '#8a6d0c', // or « clair » : sur fond clair il doit rester lisible, donc foncé
+    soft: '#6f5a8a',        // prune adoucie (texte secondaire)
+    softAlt: '#1C7A3C',     // vert : accent des agentes
+    bg: '#FAF2EE',          // crème de marque
+    bgAlt: '#FFFDFB',       // panneaux : crème presque blanc
+    bgDeep: '#F4E8E2',      // bas du dégradé de fond
+    text: '#4F3E64',        // texte prune
+  },
+
+  // ─── Apparence de l'interface ──────────────────────────────────────────────
+  ui: {
+    theme: 'light',
+    onFill: '#FFFFFF',      // texte des boutons pleins
+    fontTitle: "'Nunito',system-ui,sans-serif",
+    fontText: "'Nunito',system-ui,sans-serif",
+    fontCss: 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap',
+    radiusScale: 1.5,
+    surface: 'rgba(255,255,255,0.86)',
+    cardShadow: '0 6px 24px rgba(79,62,100,0.08)',
+    shadeRGB: '255,255,255',
+    avatarDir: '/tenants/eveil/avatars',
+    orchestratorAvatar: '/tenants/eveil/avatars/eliane.png',
+    agentPalette: [
+      { color: '#4F3E64', accent: '#4F3E64' }, // prune
+      { color: '#1C7A3C', accent: '#1C7A3C' }, // vert
+      { color: '#7D6306', accent: '#7D6306' }, // or
+    ],
+    status: {
+      danger: '#b42318', dangerSoft: '#b42318', success: '#1C7A3C', successSoft: '#1C7A3C',
+      teal: '#1C7A3C', tealLight: '#1C7A3C', tealRGB: '28,122,60',
+    },
   },
 
   // ─── Marché ────────────────────────────────────────────────────────────────
@@ -83,6 +107,9 @@ const eveil = {
     audience: 'Ex: Femmes de 30 à 65 ans au travail pénible, mamans après la grossesse',
     brandSpecifs: 'Ex: Ton doux et concret, aucune promesse de résultat, entrée par le corps',
     handle: '@eveiletharmonie',
+    secteur: 'Bien-être et soin de soi',
+    cible: 'Ex: Femmes de 30 à 65 ans, journées pénibles, peu de temps pour elles',
+    ideeZara: 'Idées de posts pour présenter le rituel du soir',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────

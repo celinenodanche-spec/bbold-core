@@ -55,9 +55,31 @@ const triplet = (hex) => {
 /** Mêmes couleurs en « r,g,b » pour les rgba(…, alpha). */
 export const RGB = Object.fromEntries(Object.entries(C).map(([k, v]) => [k, triplet(v)]))
 
+/** Réglages d'apparence de l'interface (thème, polices, arrondis, avatars). */
+export const UI = T.ui
+
 /** Palette historique de l'interface (noms d'origine), dérivée du tenant. */
 export const B = {
   violetDeep: C.primary, magenta: C.secondary, gold: C.accent,
   goldLight: C.accentLight, black: C.bg, lilas: C.soft,
-  white: C.text, surface: `rgba(${RGB.primary},0.09)`, border: `rgba(${RGB.accent},0.2)`,
+  white: C.text,
+  // Texte posé sur un bouton plein. Sombre : valeurs d'origine. Clair : UI.onFill (blanc).
+  onFill: UI.onFill ?? C.text, onGold: UI.onFill ?? C.bg,
+  // Fond des champs de saisie (null = teinte d'origine).
+  field: UI.theme === 'light' ? '#FFFFFF' : null,
+  surface: UI.surface ?? `rgba(${RGB.primary},0.09)`, border: `rgba(${RGB.accent},0.2)`,
+}
+
+/** Arrondi mis à l'échelle du tenant : r(16) → '16px' chez B.BOLD, plus rond ailleurs. */
+export const r = (px) => `${Math.round(px * UI.radiusScale)}px`
+
+/**
+ * Couleurs d'un agent. Sans palette de tenant : celles d'origine. Avec palette :
+ * les agents tournent sur les couleurs de la marque (agent n° i → palette[i % n]).
+ */
+export const agentTint = (agent, i) => {
+  const pal = UI.agentPalette
+  if (!pal || !pal.length) return agent
+  const c = pal[i % pal.length]
+  return { ...agent, color: c.color, accent: c.accent }
 }
