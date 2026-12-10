@@ -29,6 +29,14 @@ export const ratioFor = (format: Format): "4:5" | "9:16" => (format === "story" 
 
 /* ---------- couleurs ---------- */
 const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/**
+ * Typographie française : espace insécable avant « : », espace fine insécable avant ? ! ; et dans les guillemets,
+ * pour qu'un « ? » ne parte jamais seul à la ligne. Le texte reste inchangé ailleurs.
+ */
+const typo = (s: string) => String(s ?? "")
+  .replace(/[ \u00A0\u202F]+:/g, "\u00A0:")
+  .replace(/[ \u00A0]+([?!;»])/g, "\u202F$1")
+  .replace(/«[ \u00A0]+/g, "«\u202F");
 function rgb(hex: string): [number, number, number] { const h = hex.replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number]; }
 function lum(hex: string): number {
   const [r, g, b] = rgb(hex).map((c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
@@ -74,7 +82,7 @@ function bodySize(t: string, ratio: "4:5" | "9:16"): number {
   return (n <= 60 ? 40 : n <= 120 ? 36 : n <= 200 ? 32 : 28) + base;
 }
 function titleHTML(t: string, th: Theme): string {
-  const txt = th.style.visual.upper ? t.toUpperCase() : t;
+  const txt = typo(th.style.visual.upper ? t.toUpperCase() : t);
   if (!th.style.visual.accentItalic) {
     // mot final en couleur accent (sans italique) pour les styles sans/bold
     const w = esc(txt).split(" "); if (w.length < 3) return esc(txt);
@@ -132,16 +140,19 @@ function css(th: Theme, ratio: "4:5" | "9:16"): string {
   .slide{position:relative;width:${w}px;height:${h}px;background:${th.bg};color:${th.fg};font-family:'${th.bodyFont}',system-ui,sans-serif;padding:${pad + safeTop}px ${pad}px ${pad + safeBot}px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
   .slide.hasimg{background:${th.bg}}
   .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:saturate(1.12) contrast(1.06)}
-  .scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 48%,rgba(0,0,0,.62) 82%,rgba(0,0,0,.78) 100%)}
+  .scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 42%,rgba(0,0,0,.66) 78%,rgba(0,0,0,.82) 100%)}
   .slide.hasimg{color:#ffffff}
   .hasimg .title .acc{color:${imgAccent}}
   .hasimg .body{color:rgba(255,255,255,.9)}
   .hasimg .title,.hasimg .body{text-shadow:0 2px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
   .mid{position:relative;z-index:2}
   .mid{flex:1;display:flex;flex-direction:column;justify-content:${center || ratio === "9:16" ? "center" : "flex-end"};align-items:${center ? "center" : "flex-start"};text-align:${center ? "center" : "left"};padding:${airy ? 60 : 36}px 0}
-  .title{font-family:${dispStack};font-weight:${th.style.visual.display === "serif" ? 700 : 800};line-height:${th.style.visual.upper ? 1.0 : 1.06};letter-spacing:${th.style.visual.upper ? ".01em" : "-.015em"};max-width:${center ? "100%" : "96%"}}
+  /* Sur photo, le texte va dans la zone basse assombrie (le prompt d'image la garde calme) :
+     centré verticalement, il tombait sur la personne, là où le voile est transparent. */
+  .hasimg .mid{justify-content:flex-end}
+  .title{font-family:${dispStack};font-weight:${th.style.visual.display === "serif" ? 700 : 800};line-height:${th.style.visual.upper ? 1.0 : 1.06};letter-spacing:${th.style.visual.upper ? ".01em" : "-.015em"};max-width:${center ? "100%" : "96%"};text-wrap:balance}
   .title .acc{color:${th.accent};font-style:${th.style.visual.accentItalic ? "italic" : "normal"}}
-  .body{margin-top:${airy ? 34 : 26}px;line-height:1.32;color:${th.muted};font-weight:500;max-width:${center ? "92%" : "90%"}}
+  .body{margin-top:${airy ? 34 : 26}px;line-height:1.32;text-wrap:pretty;color:${th.muted};font-weight:500;max-width:${center ? "92%" : "90%"}}
   .deco-line{position:absolute;left:${pad - 30}px;right:${pad}px;top:${pad + safeTop + 64}px;height:2px;background:${alpha(th.accent, 0.55)};z-index:1}
   .deco-vline{position:absolute;left:${pad - 30}px;top:${pad + safeTop + 64}px;bottom:${pad + safeBot + 60}px;width:2px;background:${alpha(th.accent, 0.25)};z-index:1}
   .deco-block{position:absolute;left:0;top:0;bottom:0;width:26px;background:${th.accent};z-index:1}
@@ -158,7 +169,7 @@ function frameHTML(f: Frame, th: Theme, ratio: "4:5" | "9:16"): string {
     ${f.bgImage ? `<img class="bgimg" src="${f.bgImage}"/><div class="scrim"></div>` : decor(th)}
     <div class="mid">
       <div class="title" style="font-size:${tSize}px">${titleHTML(slide.title, th)}</div>
-      ${slide.body ? `<div class="body" style="font-size:${bSize}px">${esc(slide.body)}</div>` : ""}
+      ${slide.body ? `<div class="body" style="font-size:${bSize}px">${esc(typo(slide.body))}</div>` : ""}
     </div>
   </div>`;
 }
