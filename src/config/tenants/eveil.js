@@ -98,19 +98,19 @@ const eveil = {
   examples: {
     lieu: 'en ligne',
     hashtag: '#momentpoursoi',
-    marque: 'Ex: Éveil & Harmonie, rituels du soir, femmes 30-65 ans aux journées pénibles',
+    marque: 'Ex: Éveil & Harmonie, rituels du soir, femmes afro-caribéennes 35-65 ans aux journées pénibles',
     secteurVeille: 'Ex: Bien-être, soin de soi, automassage...',
     seoSujet: 'Ex: Comment créer un rituel du soir de vingt minutes',
     seoMotCle: 'Ex: rituel du soir bien-être',
     seoSecondaires: 'Ex: automassage, moment pour soi, détente après le travail',
-    studioMarque: 'Ex. Ton doux et concret. Cible : femmes de 30 à 65 ans aux journées pénibles. Aucune promesse de résultat.',
+    studioMarque: 'Ex. Ton doux et concret. Cible : femmes afro-caribéennes de 35 à 65 ans aux journées pénibles. Aucune promesse de résultat.',
     client: 'Ex: Éveil & Harmonie',
     projet: 'Ex: Lancement du rituel du soir. Objectif : faire essayer le geste de vingt minutes via Instagram et Facebook...',
-    audience: 'Ex: Femmes de 30 à 65 ans au travail pénible, mamans après la grossesse',
+    audience: 'Ex: Femmes afro-caribéennes de 35 à 65 ans au travail pénible, mamans après la grossesse',
     brandSpecifs: 'Ex: Ton doux et concret, aucune promesse de résultat, entrée par le corps',
     handle: '@eveiletharmonie',
     secteur: 'Bien-être et soin de soi',
-    cible: 'Ex: Femmes de 30 à 65 ans, journées pénibles, peu de temps pour elles',
+    cible: 'Ex: Femmes afro-caribéennes de 35 à 65 ans, journées pénibles, peu de temps pour elles',
     ideeZara: 'Idées de posts pour présenter le rituel du soir',
     budget: '150 000 FCFA/mois',
   },
@@ -128,6 +128,8 @@ const eveil = {
       handle: '@eveiletharmonie', // à confirmer, modifiable dans le Studio (réglages de la marque)
       palette: { bg: '#FAF2EE', fg: '#4F3E64', accent: '#7D6306', accent2: '#1C7A3C', muted: '#6f6280' },
       fonts: { display: 'Cormorant Garamond', body: 'Lato' },
+      // Direction visuelle injectée dans chaque image générée (vide : aucune contrainte).
+      visuel: 'Femmes afro-caribéennes de 35 à 65 ans, représentées avec naturel et justesse : peaux brunes à très foncées avec leur vraie texture, cheveux naturels (afro, tresses, locks, twists, cheveux courts, foulard ou madras noué), morphologies variées, traits et rides de l\'âge visibles. Climat chaud et tropical : tenues légères du quotidien (robes et pantalons fluides en coton ou en lin, débardeurs, tissus wax ou madras, sandales ou pieds nus), jamais de pull, de gilet en laine, de cardigan épais, d\'écharpe, de plaid en laine ni de vêtements d\'hiver. Décor : intérieurs tropicaux réels, lumineux et aérés (persiennes, ventilateur, bois, rotin, carrelage, véranda ou galerie ouverte sur le jardin), plantes tropicales (bananier, palmier, hibiscus, frangipanier, bougainvillier), lumière chaude de fin de journée. Jamais de cheminée, de décor nordique ou montagnard, ni de spa de luxe aseptisé.',
       markdown: `# Éveil & Harmonie — contexte de marque
 
 ## Positionnement
@@ -146,7 +148,7 @@ crédible quand tout le reste a été essayé.
 Signature : « Prenez soin de vous naturellement ».
 
 ## Cible
-Des femmes de 30 à 65 ans dont le travail est pénible, qui veulent améliorer leur
+Des femmes afro-caribéennes de 35 à 65 ans dont le travail est pénible, qui veulent améliorer leur
 confort et augmenter leur bien-être. Et des mamans après leur grossesse.
 
 Ce qui les réunit n'est ni l'âge ni le métier, c'est la soirée. Le corps encaisse la

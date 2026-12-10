@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const { text } = await generateText({
       model: anthropic("claude-sonnet-5"),
       maxOutputTokens: 1500,
-      prompt: `Tu prépares, pour ${signataire}${role ? `, ${role} de ${T.name}` : ""}, un premier message à un lieu. Tu écris À SA PLACE, à la première personne : c'est ${signataire} qui parle et qui signe. ${T.name} est une marque de bien-être vendue en ligne : rituels courts de soin de soi (dont un rituel du soir de vingt minutes) et ateliers bien-être, en ligne ou sur place. Elle s'adresse aux femmes de 30 à 65 ans aux journées pénibles et aux mamans après la grossesse.
+      prompt: `Tu prépares, pour ${signataire}${role ? `, ${role} de ${T.name}` : ""}, un premier message à un lieu. Tu écris À SA PLACE, à la première personne : c'est ${signataire} qui parle et qui signe. ${T.name} est une marque de bien-être vendue en ligne : rituels courts de soin de soi (dont un rituel du soir de vingt minutes) et ateliers bien-être, en ligne ou sur place. Elle s'adresse aux femmes afro-caribéennes de 35 à 65 ans aux journées pénibles et aux mamans après la grossesse.
 
 Rédige une première prise de contact pour ce lieu :
 - Nom : ${lead.name}

@@ -197,7 +197,7 @@ async function aiBackground(
     const serie = opts.slide && opts.cover ? [
       `Ce fond fait partie d'un CARROUSEL (${opts.position}) : la PREMIÈRE image de référence est la couverture de cette série.`,
       `Garde exactement son univers : même palette, même lumière, même traitement photo, même style. Change le cadrage et l'angle pour que la slide ne soit pas une copie.`,
-      `Cette slide parle de : « ${opts.slide.title}${opts.slide.body ? ` : ${opts.slide.body}` : ""} ». Évoque ce moment (ambiance, objets, lieu, attitude), sans écrire le texte et SANS reproduire le geste technique à la lettre : la consigne est dans le texte, pas dans l'image.`,
+      `Cette slide parle de : « ${opts.slide.title}${opts.slide.body ? ` : ${opts.slide.body}` : ""} ». Illustre ce moment précis, sans écrire le texte.`,
     ] : [];
     const prompt = [
       `Crée un FOND VISUEL photographique ou graphique pour un visuel de réseau social ${ratio === "9:16" ? "story vertical 9:16" : "portrait 4:5"}, inspiré des images de référence (sujet, textures, ambiance : ${profile?.summary ?? "premium, éditorial"}).`,
@@ -212,13 +212,15 @@ async function aiBackground(
       // « aucune personne identifiable » poussait le modèle à cacher/flouter/tordre les visages :
       // on demande plutôt des personnes fictives, entières et anatomiquement justes.
       `PERSONNES : seulement si le sujet l'exige ; sinon, pas d'humain. S'il y en a : 1 ou 2 personnes fictives au maximum (pas de célébrité ni de personne réelle), photographiées comme par un photographe professionnel, poses naturelles et détendues, corps entiers dans le cadre ou cadrage propre (jamais coupé aux articulations).`,
-      `ANATOMIE OBLIGATOIRE : proportions humaines réalistes, visage symétrique et net avec deux yeux alignés, peau naturelle avec sa texture, exactement cinq doigts par main, bras et jambes en nombre normal et correctement attachés, mains au repos ou tenant un objet de façon crédible.`,
-      // Les modèles d'image ratent systématiquement les membres qui se touchent :
-      // une main qui masse un pied, une jambe repliée sur un genou. Un post de soin
-      // décrit souvent ce geste ; l'image doit l'évoquer, pas le montrer.
-      `POSES SIMPLES OBLIGATOIRES : mains et pieds séparés et bien lisibles, jamais de main qui tient, masse ou touche un pied, jamais de jambe repliée ou croisée sur l'autre, jamais de mains entrelacées ni de doigts sur le visage. Si le sujet est un geste de soin (massage, automassage, étirement, posture), montre plutôt la personne au repos avant ou après le geste, ou un gros plan sur les objets (huile, serviette, bougie, tasse), ou un plan large où mains et pieds sont petits et calmes.`,
-      `PIEDS : exactement cinq orteils par pied, pieds de taille et de forme normales, à plat ou au repos, jamais tordus ni fusionnés avec une main ou un meuble.`,
+      `ANATOMIE OBLIGATOIRE : proportions humaines réalistes, visage symétrique et net avec deux yeux alignés, peau naturelle avec sa texture, exactement cinq doigts par main, bras et jambes en nombre normal et correctement attachés, mains posées ou en action de façon crédible.`,
+      // Les modèles d'image ratent surtout les membres qui se touchent (main sur un pied,
+      // jambe repliée) : on garde le geste demandé, avec des consignes de lecture nette.
+      `CONTACTS ENTRE MEMBRES : si une main touche un pied, une jambe ou le visage, chaque main reste entière et lisible avec cinq doigts distincts, chaque pied entier avec cinq orteils, et la limite entre la main et ce qu'elle touche est nette. Une jambe repliée ou croisée garde un genou, une cheville et un pied à leur place anatomique.`,
+      `PIEDS : exactement cinq orteils par pied, orteils de taille décroissante, pieds de taille et de forme normales, voûte et talon visibles.`,
       `INTERDIT POUR LES HUMAINS : doigts ou orteils en trop ou fusionnés, mains ou pieds déformés, membres supplémentaires ou manquants, corps qui fusionnent entre eux ou avec le décor, visage déformé, flouté ou asymétrique, yeux qui louchent, dents irréalistes, peau plastique ou cireuse, cou ou torse étiré, posture impossible.`,
+      // Negative prompt : aucun des deux fournisseurs n'a de champ dédié, il vit dans le texte.
+      `NEGATIVE PROMPT (à éviter absolument) : mains déformées, doigts en trop, doigts manquants, doigts fusionnés, doigts trop longs, pouce mal placé, mains qui fusionnent avec le pied ou la jambe, pieds déformés, orteils en trop, orteils manquants, orteils fusionnés, pied tordu, pied retourné, cheville cassée, genou inversé, jambe en trop, bras en trop, membre coupé ou flottant, articulation impossible, membres emmêlés, proportions faussées, visage déformé, yeux asymétriques, peau cireuse ou plastique.`,
+      ...(brand.visuel ? [`DIRECTION VISUELLE DE LA MARQUE (prioritaire sur les images de référence, pour les personnes, les tenues et le décor) : ${brand.visuel}`] : []),
       `AUCUN texte, aucune lettre, aucun logo, aucun filigrane.`,
     ].join(" ");
     const r = provider.id === "openai"

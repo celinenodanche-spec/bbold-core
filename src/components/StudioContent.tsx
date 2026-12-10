@@ -32,7 +32,7 @@ export interface Handoff { idea: string; platform?: Platform | null; format?: Fo
 const VISUAL_FORMATS: Record<Platform, Format[]> = { instagram: ["post", "carousel", "story"], linkedin: ["image", "carousel"], twitter: ["image"] };
 
 /* ============ marque (clients/<client>/brand.md) + inspirations ============ */
-interface BrandInfo { slug: string; name: string; handle: string; palette: { bg: string; fg: string; accent: string; accent2: string; muted: string }; fonts: { display: string; body: string }; markdown?: string; isTemplate: boolean }
+interface BrandInfo { slug: string; name: string; handle: string; palette: { bg: string; fg: string; accent: string; accent2: string; muted: string }; fonts: { display: string; body: string }; markdown?: string; visuel?: string; isTemplate: boolean }
 const FONTS = ["Playfair Display","Inter","DM Serif Display","Space Grotesk","Cormorant Garamond","Montserrat","Bebas Neue","Fraunces","Manrope","Lora","Archivo Black","Poppins"];
 interface Inspiration { name: string; url: string; size: number; addedAt: string }
 interface StyleProfile { summary: string; palette: BrandInfo["palette"]; fonts: BrandInfo["fonts"]; mood: string[]; elements: string[]; avoid: string[]; analyzedAt: string; files: string[] }
@@ -1034,6 +1034,7 @@ function BrandForm({ brand, onClose, onSaved, onDeleted, canDelete }: { brand: B
   const [pal, setPal] = useState(brand?.palette ?? { ...T.studio.defaultBrand.palette });
   const [fonts, setFonts] = useState(brand?.fonts ?? { display: "Playfair Display", body: "Inter" });
   const [markdown, setMarkdown] = useState(brand?.markdown ?? "");
+  const [visuel, setVisuel] = useState(brand?.visuel ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -1042,7 +1043,7 @@ function BrandForm({ brand, onClose, onSaved, onDeleted, canDelete }: { brand: B
     setBusy(true); setErr(null);
     try {
       const r = await apiFetch("/api/studio/brands", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: brand?.slug, name, handle, palette: pal, fonts, markdown }) });
+        body: JSON.stringify({ slug: brand?.slug, name, handle, palette: pal, fonts, markdown, visuel }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Enregistrement impossible");
       onSaved(j.brand.slug);
@@ -1092,6 +1093,8 @@ function BrandForm({ brand, onClose, onSaved, onDeleted, canDelete }: { brand: B
           </div>
           <div><Label>Ton / cible / interdictions (optionnel)</Label>
             <textarea value={markdown} onChange={(e) => setMarkdown(e.target.value)} rows={4} placeholder={`${T.examples.studioMarque}`} className="cinput2 mt-1 resize-none" /></div>
+          <div><Label>Direction visuelle des images (optionnel)</Label>
+            <textarea value={visuel} onChange={(e) => setVisuel(e.target.value)} rows={4} placeholder="Ex. Personnes représentées, tenues, décor, climat, lumière. Zara l'applique à chaque image." className="cinput2 mt-1 resize-none" /></div>
           {err && <div className="rounded-lg border border-red-300 bg-red-50 p-2 text-[12px] text-red-600">{err}</div>}
         </div>
         <div className="mt-4 flex items-center justify-between gap-2">

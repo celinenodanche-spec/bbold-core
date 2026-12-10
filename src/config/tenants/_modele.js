@@ -146,6 +146,8 @@ const modele = {
       handle: '@nom',
       palette: { bg: '#050816', fg: '#f8fafc', accent: '#f59e0b', accent2: '#2563eb', muted: '#93c5fd' },
       fonts: { display: 'Playfair Display', body: 'Inter' },
+      // Direction visuelle injectée dans chaque image générée (vide : aucune contrainte).
+      visuel: '',
       markdown: `# NOM Agency — contexte de marque
 
 ## Positionnement

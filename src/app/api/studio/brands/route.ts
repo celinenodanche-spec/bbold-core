@@ -3,7 +3,7 @@ import { listBrands, saveBrand, deleteBrand, getBrand, slugify, DEFAULT_BRAND, t
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const info = (b: Brand) => ({ slug: b.slug, name: b.name, handle: b.handle, palette: b.palette, fonts: b.fonts, markdown: b.markdown, isTemplate: b.isTemplate });
+const info = (b: Brand) => ({ slug: b.slug, name: b.name, handle: b.handle, palette: b.palette, fonts: b.fonts, markdown: b.markdown, visuel: b.visuel, isTemplate: b.isTemplate });
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const hex = (v: unknown, fb: string) => (typeof v === "string" && HEX.test(v.trim()) ? v.trim() : fb);
 const str = (v: unknown, fb: string) => (typeof v === "string" && v.trim() ? v.trim() : fb);
@@ -14,7 +14,7 @@ export async function GET() {
   catch (e) { return Response.json({ error: e instanceof Error ? e.message : "Erreur" }, { status: 500 }); }
 }
 
-/** POST → crée ou met à jour une marque. { slug?, name, handle?, palette?, fonts?, markdown? } */
+/** POST → crée ou met à jour une marque. { slug?, name, handle?, palette?, fonts?, markdown?, visuel? } */
 export async function POST(req: Request) {
   try {
     const b = (await req.json()) as Record<string, unknown>;
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
       },
       fonts: { display: str(f.display, existing?.fonts.display ?? DEFAULT_BRAND.fonts.display), body: str(f.body, existing?.fonts.body ?? DEFAULT_BRAND.fonts.body) },
       markdown: str(b.markdown, existing?.markdown ?? ""),
+      visuel: typeof b.visuel === "string" ? b.visuel.trim() : existing?.visuel ?? "",
       isTemplate: false,
     };
     await saveBrand(brand);

@@ -136,6 +136,8 @@ const bbold = {
       handle: '@bboldagency',
       palette: { bg: '#0a0008', fg: '#faf8fb', accent: '#c9a84c', accent2: '#7c3aed', muted: '#c4b5fd' },
       fonts: { display: 'Playfair Display', body: 'Inter' },
+      // Direction visuelle injectée dans chaque image générée (vide : aucune contrainte).
+      visuel: '',
       markdown: `# B.BOLD Agency — contexte de marque
 
 ## Positionnement

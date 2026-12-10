@@ -15,6 +15,8 @@ export interface Brand {
   palette: BrandPalette;
   fonts: BrandFonts;
   markdown: string;   // ton, cible, interdictions (injecté dans les prompts)
+  /** Direction visuelle des images IA : personnes, tenues, décor, climat. Vide = aucune contrainte. */
+  visuel: string;
   isTemplate: boolean;
 }
 
@@ -27,6 +29,7 @@ export const DEFAULT_BRAND: Brand = {
   palette: { ...D.palette },
   fonts: { ...D.fonts },
   markdown: D.markdown,
+  visuel: D.visuel ?? "",
   isTemplate: false,
 };
 
@@ -52,6 +55,9 @@ function normalize(raw: unknown): Brand | null {
     },
     fonts: { display: str(f.display, D.fonts.display), body: str(f.body, D.fonts.body) },
     markdown: str(b.markdown, ""),
+    // Une marque enregistrée avant l'arrivée du champ le reçoit du tenant si c'est la
+    // marque par défaut ; un champ vidé exprès reste vide.
+    visuel: typeof b.visuel === "string" ? b.visuel.trim() : b.slug === D.slug ? (D.visuel ?? "") : "",
     isTemplate: false,
   };
 }

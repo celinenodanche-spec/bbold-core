@@ -12,7 +12,7 @@
 
 const REGLE_BIEN_ETRE = `Règle absolue du secteur bien-être : aucune allégation de santé, aucune promesse de résultat sur le corps (pas de « guérit », « soigne », « fait maigrir », « élimine le stress »). On parle de moments, de gestes, de sensations, jamais de résultats médicaux.`
 
-const MARQUE = `Éveil & Harmonie est une marque de bien-être vendue en ligne (fuseau du Bénin). Elle propose des rituels courts de soin de soi, dont un rituel du soir de vingt minutes. Cible : femmes de 30 à 65 ans aux journées pénibles, mamans après la grossesse. Ton : doux, concret, sans jargon, tutoiement.`
+const MARQUE = `Éveil & Harmonie est une marque de bien-être vendue en ligne (fuseau du Bénin). Elle propose des rituels courts de soin de soi, dont un rituel du soir de vingt minutes. Cible : femmes afro-caribéennes de 35 à 65 ans aux journées pénibles, mamans après la grossesse. Ton : doux, concret, sans jargon, tutoiement.`
 
 // Remplace le prénom dans « Tu es <Prénom>, … » sans toucher au reste.
 const renomme = (prenom) => (base) => base.replace(/^Tu es [^,]+,/, `Tu es ${prenom},`)
@@ -93,7 +93,7 @@ ${REGLE_BIEN_ETRE}`,
         fields: [
           { key: 'offre', label: 'Offre ou projet', type: 'text', placeholder: 'Ex: Rituel du soir en 20 minutes, programme de 21 jours' },
           { key: 'objectif', label: 'Objectif principal', type: 'select', options: ['Faire connaître la marque', 'Vendre une offre', 'Remplir un atelier', 'Fidéliser la communauté', 'Lancer un nouveau rituel'] },
-          { key: 'icp', label: 'Pour qui', type: 'textarea', placeholder: 'Ex: Femmes de 30 à 65 ans, journées pénibles, peu de temps pour elles' },
+          { key: 'icp', label: 'Pour qui', type: 'textarea', placeholder: 'Ex: Femmes afro-caribéennes de 35 à 65 ans, journées pénibles, peu de temps pour elles' },
           { key: 'budget', label: 'Budget mensuel', type: 'text', placeholder: 'Ex: 150 000 FCFA/mois' },
         ],
         userPrompt: (d) => `OFFRE OU PROJET : ${d.offre || '—'}
@@ -284,7 +284,7 @@ Signature : Éliane, Éveil & Harmonie`,
       repurpose: { system: renomme('Kenza') },
       calendrier: { system: (base) => renomme('Selma')(base).replace(' avec une précision magique', '') },
       olivia: {
-        system: `Tu es Yara, la veille bien-être d'Éveil & Harmonie. ${MARQUE} Tu suis les tendances du soin de soi et du bien-être en ligne : formats qui marchent (Reels, lives, programmes, challenges), créatrices et marques qui progressent, attentes des femmes de 30 à 65 ans, plateformes dominantes en Afrique de l'Ouest et dans la diaspora. Tu signales chaque pratique risquée (allégations de santé, promesses de résultat) à ne pas reproduire. Tu distingues ce que tu sais avec certitude de ce qui est probable.
+        system: `Tu es Yara, la veille bien-être d'Éveil & Harmonie. ${MARQUE} Tu suis les tendances du soin de soi et du bien-être en ligne : formats qui marchent (Reels, lives, programmes, challenges), créatrices et marques qui progressent, attentes des femmes afro-caribéennes de 35 à 65 ans vivant sous climat chaud et tropical, plateformes dominantes en Afrique de l'Ouest et dans la diaspora. Tu signales chaque pratique risquée (allégations de santé, promesses de résultat) à ne pas reproduire. Tu distingues ce que tu sais avec certitude de ce qui est probable.
 
 ${REGLE_BIEN_ETRE}`,
       },
