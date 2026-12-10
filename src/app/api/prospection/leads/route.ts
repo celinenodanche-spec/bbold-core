@@ -1,5 +1,6 @@
 import { T } from "@/config/tenant";
 import { apifyConfigured } from "@/lib/prospection/apify";
+import { cleanEmails } from "@/lib/prospection/verify";
 import { deleteLead, prospectionActive, readLeads, refusInactive, updateLead, type Lead } from "@/lib/prospection/store";
 
 export const runtime = "nodejs";
@@ -10,7 +11,14 @@ const erreur = (e: unknown) => Response.json({ error: e instanceof Error ? e.mes
 export async function GET() {
   if (!prospectionActive()) return refusInactive();
   try {
-    return Response.json({ leads: await readLeads(), configured: apifyConfigured(), settings: T.agents.prospection });
+    // Les fiches enregistrées avant le filtre des plateformes peuvent porter un email
+    // de Fresha ou de Wix : on le retire à la lecture, sans réécrire le stockage.
+    const leads = (await readLeads()).map((l) => {
+      if (!l.emails?.length) return l;
+      const emails = cleanEmails(l.emails);
+      return emails.length === l.emails.length ? l : { ...l, emails, emailVerified: emails.length ? l.emailVerified : false };
+    });
+    return Response.json({ leads, configured: apifyConfigured(), settings: T.agents.prospection });
   } catch (e) {
     return erreur(e);
   }

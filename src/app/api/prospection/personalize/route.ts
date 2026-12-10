@@ -1,5 +1,6 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { generateText, Output } from "ai";
+import { z } from "zod";
 import { T } from "@/config/tenant";
 import { decoderEntites } from "@/lib/prospection/texte";
 import { infoPays, langueDuLieu } from "@/lib/prospection/pays";
@@ -9,13 +10,12 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /** Extrait le premier objet JSON d'une réponse, même entourée de texte ou de ```json. */
-function premierJson(texte: string): Record<string, unknown> {
-  const t = texte.replace(/```json|```/g, "");
-  const debut = t.indexOf("{");
-  const fin = t.lastIndexOf("}");
-  if (debut < 0 || fin <= debut) throw new Error("Réponse illisible, relance la rédaction.");
-  return JSON.parse(t.slice(debut, fin + 1));
-}
+/** Ce que Claude doit rendre : sortie structurée, validée par le SDK (plus de JSON à extraire du texte). */
+const MESSAGE = z.object({
+  subject: z.string().min(1).describe("Objet de l'email, 8 mots maximum"),
+  email: z.string().min(1).describe("Texte de l'email, signature comprise, retours à la ligne autorisés"),
+  whatsapp: z.string().min(1).describe("Message WhatsApp, 350 caractères maximum"),
+});
 
 /**
  * POST /api/prospection/personalize  { leadId }
@@ -37,10 +37,7 @@ export async function POST(req: Request) {
     const langue = langueDuLieu(lead.pays, lead.address);
     const lieu = [lead.ville, infoPays(lead.pays)?.nom].filter(Boolean).join(", ");
     const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-    const { text } = await generateText({
-      model: anthropic("claude-sonnet-5"),
-      maxOutputTokens: 1500,
-      prompt: `Tu prépares, pour ${signataire}${role ? `, ${role} de ${T.name}` : ""}, un premier message à un lieu. Tu écris À SA PLACE, à la première personne : c'est ${signataire} qui parle et qui signe. ${T.name} est une marque de bien-être vendue en ligne : rituels courts de soin de soi (dont un rituel du soir de vingt minutes) et ateliers bien-être, en ligne ou sur place. Elle s'adresse aux femmes afro-caribéennes de 35 à 65 ans aux journées pénibles et aux mamans après la grossesse.
+    const prompt = `Tu prépares, pour ${signataire}${role ? `, ${role} de ${T.name}` : ""}, un premier message à un lieu. Tu écris À SA PLACE, à la première personne : c'est ${signataire} qui parle et qui signe. ${T.name} est une marque de bien-être vendue en ligne : rituels courts de soin de soi (dont un rituel du soir de vingt minutes) et ateliers bien-être, en ligne ou sur place. Elle s'adresse aux femmes afro-caribéennes de 35 à 65 ans aux journées pénibles et aux mamans après la grossesse.
 
 Rédige une première prise de contact pour ce lieu :
 - Nom : ${lead.name}
@@ -63,17 +60,27 @@ Règles STRICTES :
 - Ne suppose jamais le genre de la personne qui lira : pas de « intéressée », « ravie », « chère ». Tournures neutres (« Un échange vous tenterait-il ? »).
 - ${signataire} se présente${role ? ` comme ${role} de ${T.name}` : ""}, jamais avec un autre titre.
 
-LANGUE : écris l'objet, l'email et le WhatsApp en ${langue}${langue === "français" ? "" : ", avec le registre poli et professionnel d'usage dans cette langue (équivalent du vouvoiement)"}. Seules les clés JSON restent en anglais.
+LANGUE : écris l'objet, l'email et le WhatsApp en ${langue}${langue === "français" ? "" : ", avec le registre poli et professionnel d'usage dans cette langue (équivalent du vouvoiement)"}.`;
 
-Réponds UNIQUEMENT en JSON valide :
-{"subject": "...", "email": "...", "whatsapp": "..."}`,
-    });
-
-    const j = premierJson(text);
-    const subject = String(j.subject ?? "").trim();
-    const email = String(j.email ?? "").trim();
-    const whatsapp = String(j.whatsapp ?? "").trim();
-    if (!subject || !email || !whatsapp) throw new Error("Message incomplet, relance la rédaction.");
+    // Sortie structurée : le SDK valide les trois champs. Une seconde tentative si le
+    // modèle rend un objet incomplet (rare), avant d'afficher une erreur.
+    let message: z.infer<typeof MESSAGE> | null = null;
+    for (let essai = 0; essai < 2 && !message; essai++) {
+      try {
+        const { output } = await generateText({
+          model: anthropic("claude-sonnet-5"),
+          maxOutputTokens: 1500,
+          output: Output.object({ schema: MESSAGE }),
+          prompt,
+        });
+        message = output;
+      } catch (err) {
+        if (essai === 1) throw new Error(`Rédaction impossible pour l'instant (${err instanceof Error ? err.message.slice(0, 120) : "erreur"}). Relance dans un moment.`);
+      }
+    }
+    const subject = message!.subject.trim();
+    const email = message!.email.trim();
+    const whatsapp = message!.whatsapp.trim();
 
     const updated = await updateLead(leadId, {
       status: "pret",
