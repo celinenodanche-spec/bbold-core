@@ -166,7 +166,10 @@ Framework narratif à préciser en introduction.`,
   },
 ]
 
-const DEBELVOIX_SYSTEM = `Tu es Debelvoix, expert en analyse de brand voice${T.market.pourZone}. Tu analyses la présence digitale existante d'une marque à partir des URLs et du contenu extrait. Tu fournis une analyse actionnable qui servira de contexte stratégique.`
+// Surcharges du tenant pour chaque étape (system, buildPrompt).
+const PIPELINE_TENANT = PIPELINE.map((step) => ({ ...step, ...(T.agents.prompts?.pipeline?.[step.id] || {}) }))
+
+const DEBELVOIX_SYSTEM = `Tu es ${T.agents.voiceName}, expert en analyse de brand voice${T.market.pourZone}. Tu analyses la présence digitale existante d'une marque à partir des URLs et du contenu extrait. Tu fournis une analyse actionnable qui servira de contexte stratégique.`
 
 export async function POST(request) {
   const corps = await request.json()
@@ -184,8 +187,8 @@ export async function POST(request) {
 
   // Determine effective pipeline (all steps or filtered by selected_agents)
   const effectivePipeline = (Array.isArray(brief.selected_agents) && brief.selected_agents.length > 0)
-    ? PIPELINE.filter(step => brief.selected_agents.includes(step.id))
-    : PIPELINE
+    ? PIPELINE_TENANT.filter(step => brief.selected_agents.includes(step.id))
+    : PIPELINE_TENANT
 
   // Detect if any URL was provided
   const hasUrls = !!(brief.site_web || brief.instagram || brief.facebook || brief.linkedin || brief.tiktok)

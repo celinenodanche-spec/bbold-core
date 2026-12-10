@@ -118,9 +118,25 @@ const modele = {
     secteur: 'Décoration',
     cible: 'Ex: Jeunes parents urbains, budget déco moyen',
     ideeZara: 'Idées de posts pour lancer ma nouvelle collection',
+    budget: '1 500€/mois',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────
+  // ─── Équipe d'agents ───────────────────────────────────────────────────────
+  // Quelles agentes et quels agents support cette installation affiche, avec
+  // quels prénoms et quelles consignes. B.BOLD : l'équipe d'origine, telle quelle.
+  agents: {
+    core: ['stratege', 'createur', 'designer', 'analyste', 'presentateur'],
+    support: ['gmail', 'fireflies', 'cv', 'debelvoix', 'repurpose', 'calendrier', 'olivia', 'anna', 'script', 'influence', 'offre', 'seo'],
+    campaign: null,     // null = les 5 agentes du pipeline
+    hideStack: false,
+    hideModel: false,
+    voiceName: 'Debelvoix',
+    labels: {},         // { id: { name|prenom, title, subtitle, emoji } }
+    prompts: null,      // surcharges de consignes (voir tenants/eveil.agents.js)
+    prospection: null,  // agente prospection désactivée
+  },
+
   studio: {
     // Dossier de stockage, propre à ce client. Ne plus jamais le changer ensuite.
     storagePrefix: 'modele-studio',

@@ -473,12 +473,29 @@ Crée le brand board complet. Sois précise sur les codes HEX, les noms de polic
 
 // ─── POST handler ─────────────────────────────────────────────────────────────
 
+// ─── Surcharges du tenant ─────────────────────────────────────────────────────
+// Chaque installation choisit ses agents et peut réécrire une consigne :
+// `system` (texte, ou fonction qui reçoit la consigne d'origine) et `buildPrompt`.
+// Un agent absent de T.agents.support n'existe pas pour cette installation.
+function agentDuTenant(id) {
+  if (!T.agents.support.includes(id)) return null
+  const base = AGENTS[id]
+  if (!base) return null
+  const o = T.agents.prompts?.support?.[id]
+  if (!o) return base
+  return {
+    ...base,
+    ...o,
+    system: typeof o.system === 'function' ? o.system(base.system) : (o.system ?? base.system),
+  }
+}
+
 export async function POST(request) {
   // `messages` permet de demander une retouche : on renvoie la conversation
   // complète (demande initiale, réponse de l'agent, puis la retouche voulue).
   // Sans lui, chaque appel repart de zéro et l'agent réécrit tout.
   const { agentId, messages: conversation, ...data } = await request.json()
-  const agent = AGENTS[agentId]
+  const agent = agentDuTenant(agentId)
 
   if (!agent) {
     return new Response(JSON.stringify({ error: `Agent inconnu : ${agentId}` }), {

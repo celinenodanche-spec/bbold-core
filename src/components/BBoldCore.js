@@ -1,20 +1,35 @@
 'use client'
 import ZaraStudio from './ZaraStudio'
+import ProspectionStudio from './ProspectionStudio'
 import { useState, useEffect, useRef } from 'react'
 import { apiFetch } from '../lib/access'
 import { T, C, RGB, B, UI, r, agentTint } from '@/config/tenant'
 import TenantLogo from './TenantLogo'
 
 
-const AGENTS = ([
+// Équipe affichée : sélection, ordre et libellés viennent du tenant.
+// B.BOLD reçoit la liste d'origine, dans l'ordre d'origine, sans surcharge.
+function equipe(base, ids) {
+  const parId = Object.fromEntries(base.map(a => [a.id, a]))
+  return ids.filter(id => parId[id]).map(id => ({ ...parId[id], ...(T.agents.labels[id] || {}) }))
+}
+
+// Surcharge partielle de formulaires : chaque clé fournie remplace celle d'origine.
+function surcharge(base, over) {
+  if (!over) return base
+  return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, { ...v, ...(over[k] || {}) }]))
+}
+
+const AGENTS = equipe([
   { id:'stratege',     emoji:'🎯', prenom:'Maeva', title:'Stratège & Brief',    model:'OPUS',   color:B.magenta,    accent:B.lilas },
   { id:'createur',     emoji:'✍️', prenom:'Lola',  title:'Créatrice Contenu',  model:'SONNET', color:B.violetDeep, accent:`${C.softAlt}` },
   { id:'designer',     emoji:'🎨', prenom:'Zara',  title:'Designer',            model:'SONNET', color:B.gold,       accent:B.goldLight },
   { id:'analyste',     emoji:'📊', prenom:'Inès',  title:'Analyste & Plan 3D', model:'OPUS',   color:B.magenta,    accent:B.lilas },
   { id:'presentateur', emoji:'🎤', prenom:'Naïa',  title:'Présentatrice',       model:'SONNET', color:B.violetDeep, accent:`${C.softAlt}` },
-]).map(agentTint)
+  { id:'prospection',  emoji:'🤝', prenom:'Imani', title:'Prospection',         model:'SONNET', color:B.gold,       accent:B.goldLight },
+], T.agents.core).map(agentTint)
 
-const SUPPORT_AGENTS = ([
+const SUPPORT_AGENTS = equipe([
   { id:'gmail',      emoji:'📧', name:'J.K. Rowling',      subtitle:'Email professionnel — objet + corps + CTA en 30 secondes.',                                  color:'#3b82f6', accent:'#93c5fd' },
   { id:'fireflies',  emoji:'🔥', name:'Erin Brockovich',   subtitle:'Capture tout, oublie rien — extrait un brief béton depuis tes notes de réunion.',            color:'#10b981', accent:'#6ee7b7' },
   { id:'cv',         emoji:'📁', name:'Marie Kondo',       subtitle:'Elle range, classe, structure. Chaque livrable archivé avec frontmatter YAML.',              color:'#f97316', accent:'#fdba74' },
@@ -27,7 +42,15 @@ const SUPPORT_AGENTS = ([
   { id:'influence',  emoji:'🌟', name:'Kris Jenner',       subtitle:'Elle a transformé une famille en empire. Stratégie influenceurs + brief + approche.',         color:'#ec4899', accent:'#f9a8d4' },
   { id:'offre',      emoji:'📋', name:'Oprah Winfrey',     subtitle:'"You get a car." — Proposition commerciale irrésistible prête à envoyer.',                   color:'#059669', accent:'#6ee7b7' },
   { id:'seo',        emoji:'🔎', name:'Ada Lovelace',      subtitle:'Première programmatrice de l\'histoire. Article SEO complet, optimisé pour les algorithmes.', color:'#0891b2', accent:'#67e8f9' },
-]).map(agentTint)
+], T.agents.support).map(agentTint)
+
+// Ordre des étapes de la campagne complète.
+const PIPELINE_STEPS_IDS = ['stratege', 'createur', 'designer', 'analyste', 'presentateur']
+
+// Nom affiché de l'agent « voix de la marque » (pré-étape de la campagne).
+const VOICE = T.agents.voiceName
+// Nombre d'agentes de la campagne par défaut.
+const NB_CAMPAGNE = (T.agents.campaign || PIPELINE_STEPS_IDS).length
 
 const PIPELINE_STEPS = [
   { id:'stratege',     prenom:'Maeva', emoji:'🎯', folder:'briefs/',         color:B.magenta    },
@@ -45,7 +68,7 @@ const URL_FIELDS = [
   { key:'tiktok',    label:'TikTok',    placeholder:'https://tiktok.com/...' },
 ]
 
-const ORCH_SYSTEM = `Tu es ${T.orchestrator}, Orchestratrice de ${T.productFull}, chef de projet multi-agents. Tu reçois un brief de projet pour une marque et tu décides quels agents activer, dans quel ordre, et pourquoi.
+const ORCH_SYSTEM = T.agents.prompts?.orchestrator ?? `Tu es ${T.orchestrator}, Orchestratrice de ${T.productFull}, chef de projet multi-agents. Tu reçois un brief de projet pour une marque et tu décides quels agents activer, dans quel ordre, et pourquoi.
 
 LES 5 AGENTS DISPONIBLES :
 - stratege (Maeva) : Stratège & Brief — positionnement, Value Proposition Canvas, piliers éditoriaux. Indispensable pour tout nouveau client ou nouveau projet de marque.
@@ -69,7 +92,7 @@ Analyse le brief, justifie tes choix en 2-3 phrases claires, puis termine OBLIGA
 \`\`\``
 
 function getAvatarPath(id) {
-  const map = { stratege:'maeva', createur:'lola', designer:'zara', analyste:'ines', presentateur:'naia' }
+  const map = { stratege:'maeva', createur:'lola', designer:'zara', analyste:'ines', presentateur:'naia', prospection:'imani' }
   return `${UI.avatarDir}/${map[id]}.png`
 }
 
@@ -201,7 +224,11 @@ function downloadMd(brief, steps) {
 
 // ─── FORMS ────────────────────────────────────────────────────────────────────
 
-const FORMS = {
+const FORMS_BASE = {
+  prospection: {
+    title: 'Prospection', subtitle: 'Imani trouve des entreprises et des partenaires près de chez toi, puis prépare un message WhatsApp ou email pour chacun.',
+    system: '', fields: [], userPrompt: () => '',
+  },
   stratege: {
     title: 'Brief Stratégique', subtitle: 'Maeva construit ton positionnement, ta VPC et identifie tes 3 concurrents directs.',
     system: `Tu es Maeva, Stratège & Brief de ${T.agency}, experte en brand strategy${T.market.maevaUI}. Ton style : cash, structuré, bullet points pour les insights.
@@ -324,7 +351,9 @@ Mission :
   },
 }
 
-const SUPPORT_FORMS = {
+const FORMS = surcharge(FORMS_BASE, T.agents.prompts?.forms)
+
+const SUPPORT_FORMS_BASE = {
   gmail: {
     title: 'J.K. Rowling — Email', subtitle: `Un email ${T.name} percutant — objet + corps + CTA en 30 secondes.`,
     fields: [
@@ -449,12 +478,14 @@ const SUPPORT_FORMS = {
   },
 }
 
+const SUPPORT_FORMS = surcharge(SUPPORT_FORMS_BASE, T.agents.prompts?.supportForms)
+
 const CAMPAIGN_FIELDS = [
   { key:'client',      label:'Nom du client',        type:'text',     placeholder:`${T.examples.client}` },
   { key:'secteur',     label:'Secteur & territoire', type:'text',     placeholder:`Ex: ${T.examples.secteur}, ${T.examples.lieu}` },
   { key:'objectif',    label:'Objectif principal',   type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté','Lancement produit/service'] },
   { key:'cible',       label:'Cible / ICP',          type:'textarea', placeholder:T.examples.cible },
-  { key:'budget',      label:'Budget mensuel',       type:'text',     placeholder:'Ex: 1 500€/mois' },
+  { key:'budget',      label:'Budget mensuel',       type:'text',     placeholder:`Ex: ${T.examples.budget}` },
   { key:'plateformes', label:'Plateformes cibles',   type:'select',   options:['LinkedIn + Meta','Instagram seul','LinkedIn seul','Meta (FB+IG)','Tous les canaux'] },
   { key:'ton',         label:'Ton de marque',        type:'select',   options:['Cash & direct','Inspirationnel','Éducatif','Humoristique','Premium & luxe'] },
 ]
@@ -1310,7 +1341,7 @@ function OrchestratorModal({ onClose, onLaunch }) {
     { key:'client',   label:'Nom du client / marque', type:'text',     placeholder:`${T.examples.client}` },
     { key:'projet',   label:'Décris le projet',        type:'textarea', placeholder:`${T.examples.projet}` },
     { key:'objectif', label:'Objectif principal',      type:'select',   options:['Notoriété de marque','Génération de leads','Augmenter les ventes','Fidéliser la communauté','Lancement produit/service'] },
-    { key:'budget',   label:'Budget mensuel',          type:'text',     placeholder:'Ex: 1 500€/mois' },
+    { key:'budget',   label:'Budget mensuel',          type:'text',     placeholder:`Ex: ${T.examples.budget}` },
     { key:'urgence',  label:'Urgence',                 type:'select',   options:["Lancement immédiat","Sous 2 semaines","Sous 1 mois","Pas d'urgence"] },
   ]
 
@@ -1386,7 +1417,7 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
           <OrchAvatar size={44}/>
           <div>
             <div style={{ fontFamily:UI.fontTitle, fontSize:'22px', fontWeight:'900', color:B.white }}>{T.orchestrator}</div>
-            <div style={{ fontSize:'11px', color:B.gold, letterSpacing:'0.12em' }}>ORCHESTRATRICE · CLAUDE OPUS</div>
+            <div style={{ fontSize:'11px', color:B.gold, letterSpacing:'0.12em' }}>ORCHESTRATRICE{T.agents.hideModel ? '' : ' · CLAUDE OPUS'}</div>
           </div>
         </div>
         <p style={{ fontSize:'12px', color:`rgba(${RGB.text},0.45)`, marginBottom:'24px', lineHeight:'1.6' }}>
@@ -1493,7 +1524,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
   const [phase, setPhase] = useState('form')
   const [brief, setBrief] = useState(initialBrief || {})
   // Sélection modifiable : l'orchestrateur propose, la cliente dispose.
-  const [activeSelectedAgents, setActiveSelectedAgents] = useState(initialSelectedAgents || null)
+  const [activeSelectedAgents, setActiveSelectedAgents] = useState(initialSelectedAgents || T.agents.campaign || null)
   const [presets, setPresets] = useState([])
   const [nomPreset, setNomPreset] = useState('')
   useEffect(() => { setPresets(loadPresets()) }, [])
@@ -1965,7 +1996,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                   <div style={{ marginTop:'10px', padding:'16px', borderRadius:r(12),
                     background:`rgba(${UI.status.tealRGB},0.07)`, border:`1px solid ${UI.status.teal}33` }}>
                     <p style={{ fontSize:'11px', color:UI.status.tealLight, marginBottom:'14px', lineHeight:'1.6' }}>
-                      🔍 <strong>Debelvoix</strong> analysera la présence digitale avant de lancer le pipeline.
+                      🔍 <strong>{VOICE}</strong> analysera la présence digitale avant de lancer le pipeline.
                     </p>
                     {URL_FIELDS.map(f => (
                       <div key={f.key} style={{ marginBottom:'10px' }}>
@@ -2015,7 +2046,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                         justifyContent:'center', fontSize:'13px', background:`rgba(${UI.status.tealRGB},0.2)`,
                         border:`1.5px solid ${UI.status.teal}66`, flexShrink:0 }}>🔍</div>
                       <div style={{ flex:1, minWidth:0 }}>
-                        <div style={{ fontSize:'11px', fontWeight:'700', color:B.white }}>Debelvoix</div>
+                        <div style={{ fontSize:'11px', fontWeight:'700', color:B.white }}>{VOICE}</div>
                         <div style={{ fontSize:'8px', color:UI.status.teal, opacity:0.8 }}>brand analysis</div>
                       </div>
                       <div style={{ fontSize:'11px', flexShrink:0, color: preStepStatus === 'done' ? UI.status.success : preStepStatus === 'error' ? UI.status.dangerSoft : UI.status.teal }}>
@@ -2082,7 +2113,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                         justifyContent:'center', fontSize:'18px', background:`rgba(${UI.status.tealRGB},0.2)`,
                         border:`2px solid ${UI.status.teal}88`, flexShrink:0 }}>🔍</div>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontSize:'14px', fontWeight:'700', color:B.white }}>Debelvoix analyse la présence digitale…</div>
+                        <div style={{ fontSize:'14px', fontWeight:'700', color:B.white }}>{`${VOICE} analyse la présence digitale…`}</div>
                         <div style={{ fontSize:'10px', color:UI.status.teal }}>brand voice analysis</div>
                       </div>
                       <div style={{ width:'18px', height:'18px', borderRadius:'50%', flexShrink:0,
@@ -2138,7 +2169,7 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                             justifyContent:'center', fontSize:'14px', background:`rgba(${UI.status.tealRGB},0.2)`,
                             border:`1.5px solid ${UI.status.teal}55`, flexShrink:0 }}>🔍</div>
                           <div style={{ flex:1 }}>
-                            <span style={{ fontSize:'13px', fontWeight:'700', color:B.white }}>Debelvoix</span>
+                            <span style={{ fontSize:'13px', fontWeight:'700', color:B.white }}>{VOICE}</span>
                             <span style={{ fontSize:'10px', color:UI.status.teal, marginLeft:'8px' }}>brand analysis</span>
                           </div>
                           <span style={{ fontSize:'9px', color:UI.status.teal, opacity:0.7 }}>✓ analyse complète</span>
@@ -2276,8 +2307,8 @@ function AgentCard({ agent, onActivate }) {
         <div style={{ flex:1 }}>
           <div style={{ fontFamily:UI.fontTitle, fontSize:'17px', fontWeight:'900', color:B.white }}>{agent.prenom}</div>
           <div style={{ fontSize:'10px', color:agent.color, fontWeight:'600', letterSpacing:'0.1em', margin:'1px 0' }}>{agent.title}</div>
-          <div style={{ display:'inline-block', padding:'1px 7px', background:`${agent.color}18`,
-            border:`1px solid ${agent.color}30`, borderRadius:r(10), fontSize:'8px', color:agent.accent, fontWeight:'600' }}>{agent.model}</div>
+          {!T.agents.hideModel && <div style={{ display:'inline-block', padding:'1px 7px', background:`${agent.color}18`,
+            border:`1px solid ${agent.color}30`, borderRadius:r(10), fontSize:'8px', color:agent.accent, fontWeight:'600' }}>{agent.model}</div>}
         </div>
       </div>
       <p style={{ fontSize:'11.5px', color:`rgba(${RGB.text},0.5)`, lineHeight:'1.65', margin:'0 0 14px', flex:1 }}>
@@ -2392,6 +2423,8 @@ export default function BBoldCore() {
 
       {activeAgent && activeAgent.id === 'designer'
         ? <ZaraStudio onClose={()=>setActiveAgent(null)}/>
+        : activeAgent && activeAgent.id === 'prospection'
+        ? <ProspectionStudio agent={activeAgent} onClose={()=>setActiveAgent(null)}/>
         : activeAgent && <Modal agent={activeAgent} onClose={()=>setActiveAgent(null)}/>}
       {activeSupportAgent && (
         <SupportModal
@@ -2434,7 +2467,7 @@ export default function BBoldCore() {
           </div>
         </div>
         <nav style={{ display:'flex', gap:'4px' }}>
-          {[{id:'agents',label:'Agents'},{id:'historique',label:'Historique'},{id:'stack',label:'Stack'}].map(t=>(
+          {[{id:'agents',label:'Agents'},{id:'historique',label:'Historique'},{id:'stack',label:'Stack'}].filter(t => !(t.id === 'stack' && T.agents.hideStack)).map(t=>(
             <button key={t.id} onClick={()=>setTab(t.id)} style={{
               padding:'7px 16px',
               background: tab===t.id ? `linear-gradient(135deg,${B.magenta}22,${B.violetDeep}22)` : 'transparent',
@@ -2463,10 +2496,10 @@ export default function BBoldCore() {
                 <div>
                   <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'6px', flexWrap:'wrap' }}>
                     <span style={{ fontFamily:UI.fontTitle, fontSize:'20px', fontWeight:'900', color:B.white }}>{T.orchestrator}</span>
-                    <span style={{ padding:'2px 9px', background:`${B.gold}18`, border:`1px solid ${B.gold}50`,
+                    {!T.agents.hideModel && <span style={{ padding:'2px 9px', background:`${B.gold}18`, border:`1px solid ${B.gold}50`,
                       borderRadius:r(20), fontSize:'9px', color:B.goldLight, fontWeight:'600', letterSpacing:'0.12em' }}>
                       CLAUDE OPUS
-                    </span>
+                    </span>}
                     <div style={{ display:'flex', alignItems:'center', gap:'5px' }}>
                       <div style={{ width:'6px', height:'6px', borderRadius:'50%', background:B.goldLight,
                         boxShadow:`0 0 8px ${B.gold}`, animation:'bpulse 2s infinite' }}/>
@@ -2491,7 +2524,7 @@ export default function BBoldCore() {
 
             <div style={{ display:'flex', alignItems:'center', gap:'14px', marginBottom:'14px' }}>
               <div style={{ height:'1px', flex:1, background:`linear-gradient(90deg,transparent,${B.gold}55)` }}/>
-              <span style={{ fontSize:'9px', color:B.gold, fontWeight:'600', letterSpacing:'0.2em' }}>LES 5 AGENTES</span>
+              <span style={{ fontSize:'9px', color:B.gold, fontWeight:'600', letterSpacing:'0.2em' }}>{`LES ${AGENTS.length} AGENTES`}</span>
               <div style={{ height:'1px', flex:1, background:`linear-gradient(90deg,${B.gold}55,transparent)` }}/>
             </div>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(210px,1fr))', gap:'12px', marginBottom:'28px' }}>
@@ -2506,10 +2539,10 @@ export default function BBoldCore() {
                   <span style={{ fontSize:'20px' }}>🚀</span>
                   <span style={{ fontFamily:UI.fontTitle, fontSize:'17px', fontWeight:'800', color:B.white }}>Campagne Complète</span>
                   <span style={{ padding:'2px 8px', background:`${B.magenta}18`, border:`1px solid ${B.magenta}44`,
-                    borderRadius:r(20), fontSize:'8px', color:B.lilas, fontWeight:'600' }}>PIPELINE 5 AGENTS</span>
+                    borderRadius:r(20), fontSize:'8px', color:B.lilas, fontWeight:'600' }}>{`PIPELINE ${NB_CAMPAGNE} AGENTS`}</span>
                 </div>
                 <p style={{ fontSize:'12px', color:`rgba(${RGB.text},0.5)`, margin:0 }}>
-                  Un brief → 5 agents en séquence → 5 livrables · Analyse brand voice optionnelle via Debelvoix
+                  {`Un brief → ${NB_CAMPAGNE} agents en séquence → ${NB_CAMPAGNE} livrables · Analyse brand voice optionnelle via ${VOICE}`}
                 </p>
               </div>
               <button onClick={() => { setCampaignInitialBrief(null); setCampaignSelectedAgents(null); setShowCampaign(true) }} style={{

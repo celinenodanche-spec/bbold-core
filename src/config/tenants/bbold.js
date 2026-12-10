@@ -106,9 +106,25 @@ const bbold = {
     secteur: 'Imprimerie digitale',
     cible: 'Ex: TPE locales 30-50 ans, budget com < 2k/mois',
     ideeZara: 'Idées de posts pour lancer mon offre de branding',
+    budget: '1 500€/mois',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────
+  // ─── Équipe d'agents ───────────────────────────────────────────────────────
+  // Quelles agentes et quels agents support cette installation affiche, avec
+  // quels prénoms et quelles consignes. B.BOLD : l'équipe d'origine, telle quelle.
+  agents: {
+    core: ['stratege', 'createur', 'designer', 'analyste', 'presentateur'],
+    support: ['gmail', 'fireflies', 'cv', 'debelvoix', 'repurpose', 'calendrier', 'olivia', 'anna', 'script', 'influence', 'offre', 'seo'],
+    campaign: null,     // null = les 5 agentes du pipeline
+    hideStack: false,
+    hideModel: false,
+    voiceName: 'Debelvoix',
+    labels: {},         // { id: { name|prenom, title, subtitle, emoji } }
+    prompts: null,      // surcharges de consignes (voir tenants/eveil.agents.js)
+    prospection: null,  // agente prospection désactivée
+  },
+
   studio: {
     // Dossier de stockage (Blob / S3). Ne JAMAIS changer sur une installation
     // existante : les posts, marques et visuels déjà enregistrés y vivent.

@@ -10,6 +10,8 @@
  * `market` portent le secteur (bien-être, soin de soi) et ses règles (aucune
  * allégation de santé ni promesse de résultat).
  */
+import eveilAgents from './eveil.agents'
+
 const eveil = {
   id: 'eveil',
 
@@ -110,9 +112,13 @@ const eveil = {
     secteur: 'Bien-être et soin de soi',
     cible: 'Ex: Femmes de 30 à 65 ans, journées pénibles, peu de temps pour elles',
     ideeZara: 'Idées de posts pour présenter le rituel du soir',
+    budget: '150 000 FCFA/mois',
   },
 
   // ─── Studio de Zara ────────────────────────────────────────────────────────
+  // ─── Équipe d'agents (tri, prénoms, consignes, Imani) ───────────────────────
+  agents: eveilAgents,
+
   studio: {
     // Ne JAMAIS changer une fois l'installation lancée.
     storagePrefix: 'eveil-studio',
