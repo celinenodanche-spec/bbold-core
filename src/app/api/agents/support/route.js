@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { T } from '@/config/tenant'
+import { MODELES, reglages, AVIS_REFUS } from '@/config/modeles'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -30,7 +31,7 @@ présent.
 
 const AGENTS = {
   gmail: {
-    model: 'claude-sonnet-4-5',
+    model: MODELES.rapide,
     max_tokens: 6000,
     system: `Tu es J.K. Rowling, l'agent Email de ${T.agency}. Tu rédiges des emails professionnels, percutants et personnalisés${T.voice.emailPour}. Objet accrocheur (2 versions), corps en 3 paragraphes max, CTA clair. Ton ${T.name} : ${T.voice.maison}.`,
     buildPrompt: (d) =>
@@ -47,7 +48,7 @@ Mission :
   },
 
   fireflies: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 10000,
     system: `Tu es Erin Brockovich, l'agent Notes & Réunions de ${T.agency}. Tu captues tout, tu oublies rien. Tu extrais des briefs structurés et actionnables depuis des notes de réunion ou des transcripts. Synthèse précise, rien n'est perdu. Chaque point d'action a un responsable si mentionné.`,
     buildPrompt: (d) =>
@@ -67,7 +68,7 @@ Mission :
   },
 
   cv: {
-    model: 'claude-sonnet-4-5',
+    model: MODELES.rapide,
     max_tokens: 8000,
     system: `Tu es Marie Kondo, l'agent Content Vault de ${T.agency}. Tu ranges, tu classes, tu structures. Tu archives les livrables avec frontmatter YAML complet, tu versions les contenus et génères des synthèses exécutives. Chaque fichier archivé est auditable.`,
     buildPrompt: (d) =>
@@ -94,7 +95,7 @@ Mission :
   },
 
   debelvoix: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 14000,
     system: `Tu es Maya Angelou, experte en brand voice de ${T.agency} — la voix, l'identité, l'âme d'une marque en mots. Expert en analyse de brand voice et création de contenu stratégique pour les réseaux sociaux${T.market.brandVoice}. Tu travailles avec des social media managers expérimentés. Tu analyses la voix de marque avec la méthode Alexe Martel : ton, style, formalité, vocabulaire signature, champ lexical, ponctuation, emojis, figures de style, accessibilité. Tu fournis un guide brand voice actionnable.`,
     buildPrompt: (d) =>
@@ -123,7 +124,7 @@ GUIDE BRAND VOICE (livrable actionnable) :
   },
 
   repurpose: {
-    model: 'claude-sonnet-4-5',
+    model: MODELES.rapide,
     max_tokens: 12000,
     system: `Tu es Madonna, l'agent Repurpose de ${T.agency}. Réinvention perpétuelle du même matériau — c'est ta marque de fabrique. Tu prends un contenu validé et le déclines parfaitement sur chaque plateforme dans son format natif. Chaque version est distincte — pas de copier-coller. Tu respectes les contraintes de caractères, les codes de chaque réseau et le ton de marque. Hook différent pour chaque plateforme.`,
     buildPrompt: (d) =>
@@ -166,7 +167,7 @@ Mission — Décliner ce contenu en 5 formats natifs :
   },
 
   calendrier: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 16000,
     system: `Tu es Hermione Granger, l'agent Calendrier de ${T.agency}. Tu gères un emploi du temps impossible avec une précision magique. Tu génères des calendriers éditoriaux 30 jours ultra-détaillés, actionnables et variés. Chaque publication a un objectif clair, un format précis, une accroche de départ.${T.market.marronniers} Tu alternes intelligemment les piliers.`,
     buildPrompt: (d) =>
@@ -203,7 +204,7 @@ APRÈS LE TABLEAU :
   // ─── Olivia Pope — Veille communicationnelle (Claude Opus) ────────────────
 
   olivia: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 12000,
     system: `Tu es Olivia Pope, experte en veille communicationnelle de ${T.agency}. Tu as une connaissance encyclopédique et actualisée de l'univers de la communication : campagnes publicitaires marquantes, tendances des plateformes sociales, évolutions des formats, pratiques d'influence, communication de crise, canaux classiques et digitaux.
 
@@ -247,7 +248,7 @@ Génère un rapport de veille communicationnelle complet et dense. Appuie-toi su
   // ─── Script Vidéo ──────────────────────────────────────────────────────────
 
   script: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 12000,
     system: `Tu es Shonda Rhimes, l'agent Script Vidéo de ${T.agency}. Elle a écrit Scandal, Grey's Anatomy, Bridgerton. Tu maîtrises l'art du hook, du cliffhanger et du rythme narratif pour les formats vidéo courts et longs des réseaux sociaux. Tu maîtrises les codes de chaque plateforme : hook algorithmique TikTok, storytelling Reel Instagram, structure YouTube. Tu écris des scripts prêts à tourner, avec des indications de réalisation claires.
 
@@ -281,7 +282,7 @@ Rédige le script complet selon la structure définie.`,
   // ─── Influence Marketing ────────────────────────────────────────────────────
 
   influence: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 12000,
     system: `Tu es Kris Jenner, l'agent Influence Marketing de ${T.agency}. Elle a transformé une famille en empire mondial. Tu es spécialiste des stratégies d'influence${T.market.influence}.
 
@@ -326,7 +327,7 @@ Mission :
   // ─── Offre Commerciale ──────────────────────────────────────────────────────
 
   offre: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 12000,
     system: `Tu es Oprah Winfrey, l'agent Offre Commerciale de ${T.agency}. "You get a car." — Tu génères des propositions commerciales percutantes, professionnelles et personnalisées pour des prospects. Ton style : direct, orienté bénéfices client, sans jargon inutile. Chaque proposition est structurée pour convaincre et faciliter la prise de décision.${T.market.offre}`,
     buildPrompt: (d) =>
@@ -372,7 +373,7 @@ Génère la proposition commerciale complète :
   // ─── SEO Content ───────────────────────────────────────────────────────────
 
   seo: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 16000,
     system: `Tu es Ada Lovelace, l'agent SEO Content de ${T.agency}. Première programmatrice de l'histoire — tu comprends les algorithmes mieux que quiconque. Tu es experte en rédaction SEO pour les entreprises${T.market.seoCible}. Tu rédiges des contenus optimisés qui rankent sur Google ET qui se lisent avec plaisir — pas du keyword stuffing, mais une vraie stratégie éditoriale ancrée dans la réalité locale.${T.market.seoMarche}
 
@@ -411,7 +412,7 @@ Rédige l'article SEO complet selon la structure définie. L'article doit être 
   // ─── Anna Wintour — Brand Manager + Brand Board ────────────────────────────
 
   anna: {
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 16000,
     system: `Tu es Anna Wintour, Brand Manager de ${T.agency}. Tu crées des brand boards complets et précis pour chaque marque analysée. Tu travailles main dans la main avec Debelvoix (brand voice) — si une analyse Debelvoix est fournie, tu l'intègres dans le brand board.
 
@@ -507,8 +508,7 @@ export async function POST(request) {
 
   // ── Standard Anthropic stream ────────────────────────────────────────────
   const stream = await client.messages.stream({
-    model: agent.model,
-    max_tokens: agent.max_tokens || 8000,
+    ...reglages(agent.model, agent.max_tokens || 8000),
     system: blocDate() + '\n' + agent.system,
     messages: Array.isArray(conversation) && conversation.length > 0
       ? conversation
@@ -528,6 +528,9 @@ export async function POST(request) {
         if (chunk.type === 'message_delta' && chunk.delta?.stop_reason) {
           raisonArret = chunk.delta.stop_reason
         }
+      }
+      if (raisonArret === 'refusal') {
+        controller.enqueue(encoder.encode(AVIS_REFUS))
       }
       if (raisonArret === 'max_tokens') {
         controller.enqueue(encoder.encode(`\n\n---\n⚠ DOCUMENT INCOMPLET — la limite de longueur a été atteinte.\nCe texte s'arrête au milieu. Ne l'envoie pas tel quel : relance en demandant une partie à la fois, ou augmente max_tokens pour cet agent.`))

@@ -5,6 +5,7 @@ import { T } from "@/config/tenant";
 import { decoderEntites } from "@/lib/prospection/texte";
 import { infoPays, langueDuLieu } from "@/lib/prospection/pays";
 import { prospectionActive, readLeads, refusInactive, updateLead } from "@/lib/prospection/store";
+import { MODELES } from "@/config/modeles";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -68,7 +69,7 @@ LANGUE : écris l'objet, l'email et le WhatsApp en ${langue}${langue === "franç
     for (let essai = 0; essai < 2 && !message; essai++) {
       try {
         const { output } = await generateText({
-          model: anthropic("claude-sonnet-5"),
+          model: anthropic(MODELES.studio),
           maxOutputTokens: 1500,
           output: Output.object({ schema: MESSAGE }),
           prompt,

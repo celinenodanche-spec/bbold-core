@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { T } from '@/config/tenant'
+import { MODELES, reglages, AVIS_REFUS } from '@/config/modeles'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -56,7 +57,7 @@ async function fetchUrlContent(url) {
 const PIPELINE = [
   {
     id: 'stratege', prenom: 'Maeva', emoji: '🎯',
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 14000,
     folder: 'briefs/',
     system: `Tu es Maeva, Stratège & Brief de ${T.agency}, experte en brand strategy${T.market.maevaApi}. Style : cash, structuré, bullet points pour les insights. Sois précise et directe.`,
@@ -90,7 +91,7 @@ Mission :
   },
   {
     id: 'createur', prenom: 'Lola', emoji: '✍️',
-    model: 'claude-sonnet-4-5',
+    model: MODELES.rapide,
     max_tokens: 12000,
     folder: 'content/',
     system: `Tu es Lola, Créatrice de Contenu de ${T.agency}. Hook = 15 mots max. Jamais de listes à puces dans le corps des posts. Prose fluide, 3 paragraphes max. Style authentique et territorial si pertinent. Pas de clichés.`,
@@ -108,7 +109,7 @@ Mission :
   },
   {
     id: 'designer', prenom: 'Zara', emoji: '🎨',
-    model: 'claude-sonnet-4-5',
+    model: MODELES.rapide,
     max_tokens: 12000,
     folder: 'prompts-images/',
     system: `Tu es Zara, Designer de ${T.agency}, experte en direction artistique et prompts génératifs (Midjourney v6, Flux, DALL-E 3). Fournis des prompts techniques précis avec tous les paramètres.`,
@@ -126,7 +127,7 @@ Mission : Pour chacun des 3 posts de Lola :
   },
   {
     id: 'analyste', prenom: 'Inès', emoji: '📊',
-    model: 'claude-opus-4-5',
+    model: MODELES.fort,
     max_tokens: 14000,
     folder: 'analytics/',
     system: `Tu es Inès, Analyste & Architecte du Plan 3D de ${T.agency}. Tableaux clairs, chiffres précis, actions SMART. Plan 4 semaines avec 3 actions par semaine.`,
@@ -146,7 +147,7 @@ Mission :
   },
   {
     id: 'presentateur', prenom: 'Naïa', emoji: '🎤',
-    model: 'claude-sonnet-4-5',
+    model: MODELES.rapide,
     max_tokens: 12000,
     folder: 'decks/',
     system: `Tu es Naïa, Présentatrice de ${T.agency}. Experte en storytelling (SOZA, Pyramide de Minto, Before/After). Structure narrative claire, slide-par-slide avec notes speaker.`,
@@ -243,8 +244,7 @@ Synthèse en 5 lignes utilisable comme brief stratégique.`
 
         try {
           const dvStream = await client.messages.stream({
-            model: 'claude-opus-4-5',
-            max_tokens: 8000,
+            ...reglages(MODELES.fort, 8000),
             system: blocDate() + '\n' + DEBELVOIX_SYSTEM,
             messages: [{ role: 'user', content: debelvoixPrompt }],
           })
@@ -286,8 +286,7 @@ Synthèse en 5 lignes utilisable comme brief stratégique.`
 
         try {
           const stream = await client.messages.stream({
-            model: step.model,
-            max_tokens: step.max_tokens || 10000,
+            ...reglages(step.model, step.max_tokens || 10000),
             system: blocDate() + '\n' + step.system,
             // Retouche d'une étape : la conversation prend le pas sur le
             // prompt initial, l'agente reprend son propre travail.
@@ -309,6 +308,10 @@ Synthèse en 5 lignes utilisable comme brief stratégique.`
           }
           // Livrable coupé : on le dit dans le flux, sinon l'étape suivante
           // repart d'un texte tronqué sans que personne ne s'en aperçoive.
+          if (raisonArret === 'refusal') {
+            fullText += AVIS_REFUS
+            send({ type: 'step_chunk', index: i, agent: step.id, text: AVIS_REFUS })
+          }
           if (raisonArret === 'max_tokens') {
             const avis = `\n\n---\n⚠ DOCUMENT INCOMPLET — la limite de longueur a été atteinte.\nCe texte s'arrête au milieu. Ne l'envoie pas tel quel : relance en demandant une partie à la fois, ou augmente max_tokens pour cet agent.`
             fullText += avis

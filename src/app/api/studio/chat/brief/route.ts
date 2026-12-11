@@ -4,6 +4,7 @@ import { z } from "zod";
 import { loadBrand } from "@/lib/studio/brand";
 import { ENABLED_PLATFORMS } from "@/lib/studio/platforms";
 import { briefFromMessage } from "@/lib/studio/briefFallback";
+import { MODELES } from "@/config/modeles";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -71,7 +72,7 @@ Formats possibles par réseau : ${PLATFORMS.map((p) => `${p} = ${FORMAT_HELP[p]}
     // guillemets du brief compris). Avant, un simple saut de ligne cassait le
     // JSON et tout partait en secours, tronqué.
     const { output } = await generateText({
-      model: anthropic("claude-sonnet-5"),
+      model: anthropic(MODELES.studio),
       system,
       messages: [{ role: "user", content: `CONVERSATION :\n\n${transcript}\n\nRemplis le brief maintenant.` }] as ModelMessage[],
       output: Output.object({

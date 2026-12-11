@@ -9,6 +9,7 @@ import { generateText } from "ai";
 import path from "node:path";
 import type { Brand } from "./brand";
 import { putData, getData, listData, delData, hasPublicUrls, mimeOf } from "./storage";
+import { MODELES } from "@/config/modeles";
 
 export const MIN_INSPIRATIONS = 3;
 const MAX_FILES = 20;
@@ -134,7 +135,7 @@ Les couleurs doivent être des hex 6 caractères, contrastées (le texte doit ê
 
   const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const { text } = await generateText({
-    model: anthropic("claude-sonnet-5"),
+    model: anthropic(MODELES.studio),
     maxOutputTokens: 1500,
     messages: [{ role: "user", content: [...images, { type: "text", text: prompt }] }],
   });

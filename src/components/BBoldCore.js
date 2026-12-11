@@ -3,6 +3,7 @@ import ZaraStudio from './ZaraStudio'
 import ProspectionStudio from './ProspectionStudio'
 import { useState, useEffect, useRef } from 'react'
 import { apiFetch } from '../lib/access'
+import { MODELES } from '@/config/modeles'
 import { T, C, RGB, B, UI, r, agentTint } from '@/config/tenant'
 import TenantLogo from './TenantLogo'
 
@@ -2684,7 +2685,7 @@ export default function BBoldCore() {
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:'12px' }}>
               {[
                 { n:'Next.js 14',               r:'Framework · App Router · React 18 · deploy Vercel' },
-                { n:'Anthropic SDK',             r:'claude-opus-4-5 (Orchestrateur, Stratège, Analyste, Debelvoix) · claude-sonnet-4-5 (Lola, Zara, Naïa, Gmail, Repurpose, CV)' },
+                { n:'Anthropic SDK',             r:`${MODELES.fort} (Orchestrateur, Stratège, Analyste, Debelvoix) · ${MODELES.rapide} (Lola, Naïa, Gmail, Repurpose, CV) · ${MODELES.studio} (Zara, Imani)` },
                 { n:'API Routes',               r:'/api/brief · /api/orchestrate · /api/agents/support — clé serveur sécurisée' },
                 { n:'Orchestrateur intelligent', r:'Analyse le projet, sélectionne les agents, déclenche le pipeline sur mesure — JSON structured output' },
                 { n:'Pipeline orchestré',        r:'Séquentiel NDJSON — pré-step Debelvoix (brand analysis) — contexte passé de step en step' },

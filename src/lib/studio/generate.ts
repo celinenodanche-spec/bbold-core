@@ -8,6 +8,7 @@ import { generateText } from "ai";
 import { brandSystemBlock, type Brand } from "./brand";
 import { styleProfileBlock, type StyleProfile } from "./inspirations";
 import { styleById } from "./styles";
+import { MODELES } from "@/config/modeles";
 
 export type Platform = "instagram" | "linkedin" | "twitter";
 export type Format =
@@ -132,7 +133,7 @@ Rends le JSON maintenant.`;
 
   const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const { text } = await generateText({
-    model: anthropic("claude-sonnet-5"),
+    model: anthropic(MODELES.studio),
     maxOutputTokens: format === "carousel" || format === "thread" ? 4500 : 2500,
 
     system,

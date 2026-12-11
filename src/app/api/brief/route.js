@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { T } from '@/config/tenant'
+import { MODELES, reglages, AVIS_REFUS } from '@/config/modeles'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -37,12 +38,12 @@ export async function POST(request) {
   } = await request.json()
 
   const models = {
-    orchestrateur: 'claude-opus-4-5',
-    stratege:      'claude-opus-4-5',
-    analyste:      'claude-opus-4-5',
-    createur:      'claude-sonnet-4-5',
-    designer:      'claude-opus-4-5',   // upgraded for vision + Canva specs
-    presentateur:  'claude-sonnet-4-5',
+    orchestrateur: MODELES.fort,
+    stratege:      MODELES.fort,
+    analyste:      MODELES.fort,
+    createur:      MODELES.rapide,
+    designer:      MODELES.fort,   // upgraded for vision + Canva specs
+    presentateur:  MODELES.rapide,
   }
 
   // Build message content — include image if provided (designer/vision)
@@ -64,8 +65,7 @@ export async function POST(request) {
   }
 
   const stream = await client.messages.stream({
-    model: models[agentId] || 'claude-sonnet-4-5',
-    max_tokens: reqMaxTokens || 10000,
+    ...reglages(models[agentId] || MODELES.rapide, reqMaxTokens || 10000),
     system: blocDate() + '\n' + systemPrompt,
     messages: [{ role: 'user', content: messageContent }],
   })
@@ -83,6 +83,9 @@ export async function POST(request) {
         if (chunk.type === 'message_delta' && chunk.delta?.stop_reason) {
           raisonArret = chunk.delta.stop_reason
         }
+      }
+      if (raisonArret === 'refusal') {
+        controller.enqueue(encoder.encode(AVIS_REFUS))
       }
       if (raisonArret === 'max_tokens') {
         controller.enqueue(encoder.encode(`\n\n---\n⚠ DOCUMENT INCOMPLET — la limite de longueur a été atteinte.\nCe texte s'arrête au milieu. Ne l'envoie pas tel quel : relance en demandant une partie à la fois, ou augmente max_tokens pour cet agent.`))
