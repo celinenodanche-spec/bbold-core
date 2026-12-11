@@ -26,7 +26,8 @@ interface ContentPost {
 interface BatchItem { idea: string; format: Format; status: "pending" | "text" | "visuals" | "done" | "error"; id?: string; thumb?: string | null; done?: number; total?: number; error?: string; res?: Result; images?: (string | null)[]; warn?: string }
 
 /** Brief préparé dans l'onglet Discussion, à déposer dans le Studio. `nonce` distingue deux envois identiques. */
-export interface Handoff { idea: string; platform?: Platform | null; format?: Format | null; nonce: number }
+/** Brief déposé dans le Studio. `ideas` (2 ou plus) ouvre le mode Série, une idée par ligne. */
+export interface Handoff { idea: string; ideas?: string[]; platform?: Platform | null; format?: Format | null; nonce: number }
 
 /** Formats qui portent un visuel, par réseau (les autres sont du texte seul). Doit rester aligné avec /api/studio/content/visuals. */
 const VISUAL_FORMATS: Record<Platform, Format[]> = { instagram: ["post", "carousel", "story"], linkedin: ["image", "carousel"], twitter: ["image"] };
@@ -85,6 +86,9 @@ export function ContentStudio({ handoff = null, onHandoffDone }: { handoff?: Han
   }, [handoff]);
   const [posts, setPosts] = useState<ContentPost[]>([]);
   const [bs, setBs] = useState<BrandState>(NO_BRAND);
+  // Le panneau est reconstruit quand la marque arrive (sa clé en dépend). Un brief
+  // déposé avant partirait avec l'ancien panneau : on le garde jusque-là.
+  const [brandCharge, setBrandCharge] = useState(false);
   const [activeBrand, setActiveBrand] = useState<string>("");
   useEffect(() => { try { const v = localStorage.getItem("zara.activeBrand"); if (v) setActiveBrand(v); } catch { /* */ } }, []);
   const pickBrand = (slug: string) => { setActiveBrand(slug); try { localStorage.setItem("zara.activeBrand", slug); } catch { /* */ } };
@@ -98,7 +102,7 @@ export function ContentStudio({ handoff = null, onHandoffDone }: { handoff?: Han
       const j = await (await apiFetch(`/api/studio/content/brand${q}`, { cache: "no-store" })).json();
       setBs({ ...NO_BRAND, ...j, styles: j.styles?.length ? j.styles : STYLES });
       if (!brand && j.brand?.slug) pickBrand(j.brand.slug);
-    } catch { /* */ }
+    } catch { /* */ } finally { setBrandCharge(true); }
   }, []);
   useEffect(() => { void reload(activeBrand); void reloadBrand(activeBrand); }, [activeBrand, reload, reloadBrand]);
   const refresh = useCallback(() => { void reload(activeBrand); void reloadBrand(activeBrand); }, [activeBrand, reload, reloadBrand]);
@@ -144,7 +148,7 @@ export function ContentStudio({ handoff = null, onHandoffDone }: { handoff?: Han
               );
             })}
           </div>
-          <PlatformPanel key={`${platform}-${brandSlug}`} platform={platform} saved={latestFor(platform)} onSaved={refresh} bs={bs} activeBrand={brandSlug} onBrandChange={() => reloadBrand(activeBrand)} handoff={handoff} onHandoffDone={onHandoffDone} />
+          <PlatformPanel key={`${platform}-${brandSlug}`} platform={platform} saved={latestFor(platform)} onSaved={refresh} bs={bs} activeBrand={brandSlug} onBrandChange={() => reloadBrand(activeBrand)} handoff={brandCharge ? handoff : null} onHandoffDone={onHandoffDone} />
         </>
       )}
     </div>
@@ -208,7 +212,16 @@ function PlatformPanel({ platform, saved, onSaved, bs, activeBrand, onBrandChang
     if (handoff.platform && isPlatformEnabled(handoff.platform) && handoff.platform !== platform) return; // le studio bascule de réseau : c'est le panneau suivant qui le prendra
     if (phase !== "idle" || batchRunning) return; // une génération tourne : on ne lui retire pas le tapis
     appliedHandoff.current = handoff.nonce;
-    startNew(handoff.idea, handoff.format);
+    if (handoff.ideas && handoff.ideas.length > 1) {
+      // Plusieurs posts (une campagne) : mode Série, une idée par ligne, prêt à lancer.
+      startNew("", handoff.format);
+      setBatch(true);
+      setBatchIdeas(handoff.ideas.join("\n"));
+      const fmt = handoff.format && formats.some((f) => f.key === handoff.format) ? handoff.format : formats[0].key;
+      setBatchFormats([fmt]);
+    } else {
+      startNew(handoff.ideas?.[0] ?? handoff.idea, handoff.format);
+    }
     onHandoffDone?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handoff, platform, phase, batchRunning]);
@@ -353,7 +366,7 @@ function PlatformPanel({ platform, saved, onSaved, bs, activeBrand, onBrandChang
           </div>
           {batch ? (
             <>
-              <textarea value={batchIdeas} onChange={(e) => setBatchIdeas(e.target.value)} rows={6} disabled={loading}
+              <textarea value={batchIdeas} onChange={(e) => setBatchIdeas(e.target.value)} rows={batchIdeas.length > 300 ? 14 : 6} disabled={loading}
                 placeholder={"3 erreurs qui tuent ton branding\nPourquoi ton entourage plafonne ta croissance\nCe que ton logo dit de toi"}
                 className="cinput mt-1.5 resize-none" />
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">

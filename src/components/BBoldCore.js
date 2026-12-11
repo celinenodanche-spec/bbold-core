@@ -212,6 +212,50 @@ function buildMarkdown(brief, steps) {
   return md
 }
 
+// Livrable d'une seule agente, pour l'exploiter sans le reste de la campagne.
+function downloadEtape(brief, step, output) {
+  const date = new Date().toISOString().split('T')[0]
+  const slug = (brief.client || 'client').toLowerCase().replace(/\s+/g, '-')
+  const ref = PIPELINE_STEPS.find(x => x.id === step.id) || {}
+  const prenom = step.prenom || ref.prenom || step.id
+  const md = `# ${step.emoji || ref.emoji || '•'} ${prenom} — ${brief.client || '—'}\n**Date :** ${date}  \n**Objectif :** ${brief.objectif || '—'}\n\n---\n\n${output}\n`
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = `${T.id}-${slug}-${(prenom || '').toLowerCase()}-${date}.md`; a.click()
+  URL.revokeObjectURL(url)
+}
+
+// Agentes dont le livrable peut partir au studio de Zara : les posts de Lola,
+// et les visuels de Zara (qui s'appuient sur ces posts).
+const VERS_STUDIO = ['createur', 'designer']
+
+// Actions propres à une étape : téléchargement seul et, quand c'est utile,
+// envoi au studio de Zara pour produire les posts et leurs visuels.
+function ActionsEtape({ step, output, brief, outputs, onEnvoyerStudio }) {
+  const studio = onEnvoyerStudio && VERS_STUDIO.includes(step.id) && AGENTS.some(a => a.id === 'designer')
+  const bouton = { padding:'7px 14px', background:`rgba(${RGB.primary},0.2)`, border:`1px solid ${step.color}44`,
+    borderRadius:r(8), color:B.white, fontSize:'11px', cursor:'pointer' }
+  return (
+    <>
+      <button onClick={() => downloadEtape(brief, step, output)} style={bouton}>⬇ .md</button>
+      {studio && (
+        <button
+          onClick={() => onEnvoyerStudio({
+            contenu: outputs.createur || '',
+            // Depuis Lola seule, on n'embarque pas un ancien travail visuel.
+            visuels: step.id === 'designer' ? output : '',
+            plateformes: brief.plateformes || '',
+            client: brief.client || '',
+          })}
+          style={{ ...bouton, background:`${step.color}22`, border:`1px solid ${step.color}88`, fontWeight:'700' }}>
+          🎨 Envoyer au studio
+        </button>
+      )}
+    </>
+  )
+}
+
 function downloadMd(brief, steps) {
   const date = new Date().toISOString().split('T')[0]
   const slug = (brief.client || 'client').toLowerCase().replace(/\s+/g, '-')
@@ -1251,7 +1295,7 @@ function SupportModal({ agent, onClose, entreeExistante = null, onSaved }) {
 
 // ─── HistoryModal ─────────────────────────────────────────────────────────────
 
-function HistoryModal({ campaign, onClose }) {
+function HistoryModal({ campaign, onClose, onEnvoyerStudio }) {
   const [expandedStep, setExpandedStep] = useState(0)
   const [copied, setCopied] = useState(null)
   const [copiedAll, setCopiedAll] = useState(false)
@@ -1304,12 +1348,15 @@ function HistoryModal({ campaign, onClose }) {
                       whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:UI.fontText }}>
                       {step.output}
                     </div>
-                    <button onClick={async () => { const ok = await copierTexte(step.output); setCopied(ok ? idx : 'echec'); setTimeout(()=>setCopied(null),2200) }}
-                      style={{ padding:'7px 14px', background: copied===idx ? `${step.color}18` : `rgba(${RGB.primary},0.2)`,
-                        border:`1px solid ${step.color}44`, borderRadius:r(8),
-                        color: copied===idx ? step.color : B.white, fontSize:'11px', cursor:'pointer' }}>
-                      {copied === 'echec' ? '✕ Refusé' : copied===idx ? '✓ Copié' : '📋 Copier'}
-                    </button>
+                    <div style={{ display:'flex', gap:'8px', flexWrap:'wrap' }}>
+                      <button onClick={async () => { const ok = await copierTexte(step.output); setCopied(ok ? idx : 'echec'); setTimeout(()=>setCopied(null),2200) }}
+                        style={{ padding:'7px 14px', background: copied===idx ? `${step.color}18` : `rgba(${RGB.primary},0.2)`,
+                          border:`1px solid ${step.color}44`, borderRadius:r(8),
+                          color: copied===idx ? step.color : B.white, fontSize:'11px', cursor:'pointer' }}>
+                        {copied === 'echec' ? '✕ Refusé' : copied===idx ? '✓ Copié' : '📋 Copier'}
+                      </button>
+                      <ActionsEtape step={step} output={step.output} brief={campaign} outputs={campaign.outputs} onEnvoyerStudio={onEnvoyerStudio}/>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1521,7 +1568,7 @@ Analyse ce projet et sélectionne les agents ${T.name} les plus adaptés.`
 
 // ─── CampaignModal ────────────────────────────────────────────────────────────
 
-function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }) {
+function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents, onEnvoyerStudio }) {
   const [phase, setPhase] = useState('form')
   const [brief, setBrief] = useState(initialBrief || {})
   // Sélection modifiable : l'orchestrateur propose, la cliente dispose.
@@ -2218,12 +2265,17 @@ function CampaignModal({ onClose, onSaved, initialBrief, initialSelectedAgents }
                                 whiteSpace:'pre-wrap', maxHeight:'340px', overflowY:'auto', marginBottom:'8px', fontFamily:UI.fontText }}>
                                 {s.output}
                               </div>
-                              <button onClick={async () => { const ok = await copierTexte(s.output); setCopied(ok ? step.id : 'echec'); setTimeout(()=>setCopied(null),2200) }}
-                                style={{ padding:'7px 14px', background: copied===step.id ? `${step.color}18` : `rgba(${RGB.primary},0.2)`,
-                                  border:`1px solid ${step.color}44`, borderRadius:r(8),
-                                  color: copied===step.id ? step.color : B.white, fontSize:'11px', cursor:'pointer' }}>
-                                {copied === 'echec' ? '✕ Refusé' : copied===step.id ? '✓ Copié' : '📋 Copier'}
-                              </button>
+                              <div style={{ display:'flex', gap:'8px', flexWrap:'wrap' }}>
+                                <button onClick={async () => { const ok = await copierTexte(s.output); setCopied(ok ? step.id : 'echec'); setTimeout(()=>setCopied(null),2200) }}
+                                  style={{ padding:'7px 14px', background: copied===step.id ? `${step.color}18` : `rgba(${RGB.primary},0.2)`,
+                                    border:`1px solid ${step.color}44`, borderRadius:r(8),
+                                    color: copied===step.id ? step.color : B.white, fontSize:'11px', cursor:'pointer' }}>
+                                  {copied === 'echec' ? '✕ Refusé' : copied===step.id ? '✓ Copié' : '📋 Copier'}
+                                </button>
+                                <ActionsEtape step={step} output={s.output} brief={brief}
+                                  outputs={Object.fromEntries(Object.entries(stepStatuses).map(([k, v]) => [k, v?.output || '']))}
+                                  onEnvoyerStudio={onEnvoyerStudio}/>
+                              </div>
 
                               <BlocRetouche
                                 accent={step.color}
@@ -2367,6 +2419,8 @@ function SupportCard({ agent, onActivate }) {
 export default function BBoldCore() {
   const [tab, setTab] = useState('agents')
   const [activeAgent, setActiveAgent] = useState(null)
+  // Livrables de campagne envoyés au studio de Zara (posts de Lola, visuels de Zara).
+  const [studioCampagne, setStudioCampagne] = useState(null)
   const [activeSupportAgent, setActiveSupportAgent] = useState(null)
   const [showCampaign, setShowCampaign] = useState(false)
   const [showOrchestrator, setShowOrchestrator] = useState(false)
@@ -2436,7 +2490,8 @@ export default function BBoldCore() {
       )}
       {showOrchestrator   && <OrchestratorModal  onClose={()=>setShowOrchestrator(false)} onLaunch={handleOrchestratorLaunch}/>}
       {showCampaign       && <CampaignModal       onClose={handleCloseCampaign} onSaved={refreshHistory}
-                               initialBrief={campaignInitialBrief} initialSelectedAgents={campaignSelectedAgents}/>}
+                               initialBrief={campaignInitialBrief} initialSelectedAgents={campaignSelectedAgents}
+                               onEnvoyerStudio={setStudioCampagne}/>}
 
       {viewingAgentEntry && (() => {
         const ag = SUPPORT_AGENTS.find(a => a.id === viewingAgentEntry.agentId)
@@ -2450,7 +2505,10 @@ export default function BBoldCore() {
           />
         )
       })()}
-      {viewingHistory     && <HistoryModal        campaign={viewingHistory}   onClose={()=>setViewingHistory(null)}/>}
+      {viewingHistory     && <HistoryModal        campaign={viewingHistory}   onClose={()=>setViewingHistory(null)} onEnvoyerStudio={setStudioCampagne}/>}
+      {/* Après les modales de campagne : le studio passe au-dessus, et la
+          campagne reste ouverte dessous pour y revenir. */}
+      {studioCampagne && <ZaraStudio campagne={studioCampagne} onClose={()=>setStudioCampagne(null)}/>}
 
       {/* Header */}
       <header style={{ borderBottom:`1px solid ${B.border}`, padding:'0 28px', height:'68px',

@@ -16,8 +16,11 @@ import { T, C, RGB, UI } from "@/config/tenant";
  * Les deux onglets restent MONTÉS en permanence (l'inactif est simplement masqué) :
  * changer d'onglet ne fait perdre ni la conversation, ni le contenu en cours dans le Studio.
  */
-export default function ZaraStudio({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<"chat" | "studio">("chat");
+/** Livrables d'une campagne envoyés au studio : posts de Lola, travail visuel de Zara. */
+export interface DepuisCampagne { contenu?: string; visuels?: string; plateformes?: string; client?: string }
+
+export default function ZaraStudio({ onClose, campagne = null }: { onClose: () => void; campagne?: DepuisCampagne | null }) {
+  const [tab, setTab] = useState<"chat" | "studio">(campagne ? "studio" : "chat");
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -29,6 +32,42 @@ export default function ZaraStudio({ onClose }: { onClose: () => void }) {
     const t = setTimeout(() => setNotice(null), 15000);
     return () => clearTimeout(t);
   }, [notice]);
+
+  // Arrivée depuis une campagne : chaque post devient une idée du mode Série.
+  const [importCampagne, setImportCampagne] = useState<"idle" | "busy" | "error">(campagne ? "busy" : "idle");
+  useEffect(() => {
+    if (!campagne) return;
+    let annule = false;
+    (async () => {
+      try {
+        const brand = (() => { try { return localStorage.getItem("zara.activeBrand") || undefined; } catch { return undefined; } })();
+        const r = await apiFetch("/api/studio/campagne", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...campagne, brand }) });
+        const j = await r.json().catch(() => ({}));
+        if (annule) return;
+        if (!r.ok || !Array.isArray(j.items) || !j.items.length) throw new Error(j.error || `Erreur ${r.status}`);
+        const items = j.items as { idea: string; format: string }[];
+        // Le mode Série applique les mêmes formats à toutes les idées : on prend le plus fréquent.
+        const compte = new Map<string, number>();
+        items.forEach((it) => compte.set(it.format, (compte.get(it.format) ?? 0) + 1));
+        const format = [...compte.entries()].sort((a, b) => b[1] - a[1])[0][0] as Handoff["format"];
+        const platform = isPlatformEnabled(j.platform) ? j.platform : null;
+        setHandoff({ idea: items[0].idea, ideas: items.map((it) => it.idea), platform, format, nonce: Date.now() });
+        setNotice(items.length > 1
+          ? `Les ${items.length} posts de la campagne${campagne.client ? ` ${campagne.client}` : ""} sont dans le mode Série, un par ligne. Relis, ajuste, puis lance la série.`
+          : `Le post de la campagne${campagne.client ? ` ${campagne.client}` : ""} est dans « Ton idée de contenu ». Relis-le, ajuste, puis génère.`);
+        setImportCampagne("idle");
+      } catch {
+        if (annule) return;
+        // Secours : le livrable brut, nettoyé, dans le champ idée. Rien n'est perdu.
+        const brut = briefFromMessage(campagne.visuels || campagne.contenu || "");
+        if (brut) setHandoff({ idea: brut, nonce: Date.now() });
+        setNotice("La préparation automatique n'a pas abouti : le livrable brut est dans « Ton idée de contenu ». Garde un seul post avant de générer.");
+        setImportCampagne("error");
+      }
+    })();
+    return () => { annule = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** Condense la conversation en un brief et le dépose dans le Studio. */
   async function goStudio() {
@@ -95,6 +134,11 @@ export default function ZaraStudio({ onClose }: { onClose: () => void }) {
           <ZaraChat messages={messages} setMessages={setMessages} onGoStudio={goStudio} preparing={preparing} />
         </div>
         <div style={{ display: tab === "studio" ? "block" : "none" }}>
+          {importCampagne === "busy" && (
+            <div style={{ marginBottom: 14, padding: "10px 14px", borderRadius: 12, border: `1px solid ${C.accent}`, background: "#fdf8ea", color: "#6b5413", fontSize: 12.5, fontWeight: 600 }}>
+              ⏳ Zara prépare les posts de la campagne pour le studio…
+            </div>
+          )}
           {notice && (
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 14, padding: "10px 14px", borderRadius: 12, border: `1px solid ${C.accent}`, background: "#fdf8ea", color: "#6b5413", fontSize: 12.5, fontWeight: 600 }}>
               <span>✨ {notice}</span>
